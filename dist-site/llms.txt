@@ -1,0 +1,12 @@
+# DrillDesk (06 · #18–#21 · Layer-1 Sandbox)
+> Free bilingual EN/ZH interactive AI workplace skill drills, living role playbooks, fluency scorecard, and no-hype weekly digest. 100% browser-local.
+
+- Home: https://shuteng8787-sudo.github.io/drilldesk/
+- F1 Hallucination & Privacy Gym: https://shuteng8787-sudo.github.io/drilldesk/gym/
+- F2 Living Role Playbooks: https://shuteng8787-sudo.github.io/drilldesk/playbooks/
+- F3 AI Fluency Scorecard: https://shuteng8787-sudo.github.io/drilldesk/scorecard/
+- F4 No-Hype Weekly Filter: https://shuteng8787-sudo.github.io/drilldesk/digest/
+- Drills JSON: https://shuteng8787-sudo.github.io/drilldesk/data/drills.json
+- Playbooks JSON: https://shuteng8787-sudo.github.io/drilldesk/data/playbooks.json
+- Assessment JSON: https://shuteng8787-sudo.github.io/drilldesk/data/assessment.json
+- Digest JSON: https://shuteng8787-sudo.github.io/drilldesk/data/digest.json

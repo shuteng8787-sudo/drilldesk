@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DrillDesk — Practical AI Workplace Drills & No-Hype Playbooks</title>
+<meta name="description" content="Bilingual EN/ZH interactive AI hallucination drills, privacy redlines, living role playbooks, fluency scorecard, and anti-hype weekly digest." />
+<meta property="og:title" content="DrillDesk — Practical AI Workplace Drills & No-Hype Playbooks" />
+<meta property="og:description" content="Bilingual EN/ZH interactive AI hallucination drills, privacy redlines, living role playbooks, fluency scorecard, and anti-hype weekly digest." />
+<meta property="og:type" content="website" />
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{background:#0b1222;border-bottom:1px solid var(--border);padding:14px 20px;position:sticky;top:0;z-index:20}
+.nav{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.05rem;color:#fff;display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:14px;flex-wrap:wrap;font-size:0.92rem;align-items:center}
+.lang-btn{background:var(--card);color:#fff;border:1px solid var(--border);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:0.85rem;font-weight:600}
+.lang-btn:hover{border-color:var(--accent)}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+.hero{padding:24px;background:linear-gradient(135deg,#172554,#0f172a);border:1px solid var(--border);border-radius:14px;margin-bottom:24px}
+.hero h1{margin:0 0 8px;font-size:1.75rem}
+.hero p{margin:0;color:#cbd5e1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2,.card h3{margin-top:0}
+.muted{color:var(--muted);font-size:0.9rem}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.78rem;background:#0c4a6e;color:#bae6fd;margin-right:6px}
+.badge.good{background:#14532d;color:#bbf7d0}.badge.warn{background:#78350f;color:#fde68a}.badge.bad{background:#7f1d1d;color:#fecaca}
+.btn{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:0.9rem}
+.btn:hover{background:#0369a1}.btn.sec{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.sec.active{border-color:var(--accent);color:var(--accent);background:#0c4a6e33}
+.opt{display:block;width:100%;text-align:left;background:#0f172a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer;font-size:0.95rem}
+.opt:hover{border-color:var(--accent)}.opt.correct{border-color:var(--good);background:#14532d55}.opt.wrong{border-color:var(--bad);background:#7f1d1d55}.opt.selected{border-color:var(--accent);background:#0c4a6e55}
+pre{background:#0b1222;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;white-space:pre-wrap;font-size:0.88rem}
+table{width:100%;border-collapse:collapse;font-size:0.92rem}
+th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:#cbd5e1;font-weight:600}
+footer{max-width:1040px;margin:0 auto;padding:20px;border-top:1px solid var(--border);color:var(--muted);font-size:0.84rem;text-align:center}
+.kpi{font-size:1.8rem;font-weight:700;color:#fff}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.kpi-box{background:#0f172a99;border:1px solid var(--border);border-radius:10px;padding:12px}
+</style>
+<script>
+const LANG_KEY = 'drilldesk_lang';
+window.getLang = () => localStorage.getItem(LANG_KEY) === 'zh' ? 'zh' : 'en';
+window.t = (obj) => (obj && typeof obj === 'object') ? (obj[getLang()] || obj.en || '') : (obj ?? '');
+window.applyStaticI18n = () => {
+  const lang = getLang();
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+    el.textContent = lang === 'zh' ? el.dataset.zh : el.dataset.en;
+  });
+  const btn = document.getElementById('langToggle');
+  if (btn) btn.textContent = lang === 'zh' ? 'EN / 中文' : '中文 / EN';
+};
+window.toggleLang = () => {
+  localStorage.setItem(LANG_KEY, getLang() === 'en' ? 'zh' : 'en');
+  applyStaticI18n();
+  if (typeof window.onLangChange === 'function') window.onLangChange();
+};
+document.addEventListener('DOMContentLoaded', applyStaticI18n);
+</script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><span>⚡</span><span>DrillDesk</span></a>
+    <nav class="nav-links">
+      <a href="gym/index.html" data-en="#18 Gym" data-zh="#18 排雷演练">#18 Gym</a>
+      <a href="playbooks/index.html" data-en="#19 Playbooks" data-zh="#19 岗位手册">#19 Playbooks</a>
+      <a href="scorecard/index.html" data-en="#20 Scorecard" data-zh="#20 段位体检">#20 Scorecard</a>
+      <a href="digest/index.html" data-en="#21 No-Hype Digest" data-zh="#21 反焦虑周报">#21 No-Hype Digest</a>
+      <button id="langToggle" class="lang-btn" onclick="toggleLang()">中文 / EN</button>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <span class="badge" data-en="06 · #18–#21 · Bilingual EN/ZH" data-zh="06 · #18–#21 · 中英双语">06 · #18–#21 · Bilingual EN/ZH</span>
+  <span class="badge good" data-en="Zero Video · Zero Hype · 100% Client-Side" data-zh="零视频 · 零焦虑 · 纯本地交互">Zero Video · Zero Hype · 100% Client-Side</span>
+  <h1 data-en="Practical AI Skill Drills for Everyday Work" data-zh="面向普通职场人的 AI 实战排雷台">Practical AI Skill Drills for Everyday Work</h1>
+  <p data-en="Skip passive prompt PDFs and panic courses. Build muscle memory in 3 minutes: catch AI hallucinations, redact private data, copy verified role SOPs, and ignore noisy hype." data-zh="告别死板提示词 PDF 与贩卖焦虑的录播课。每天 3 分钟练出真手感：抓幻觉、防泄密、抄活体岗位 SOP、过滤无效噪音。">Skip passive prompt PDFs and panic courses. Build muscle memory in 3 minutes: catch AI hallucinations, redact private data, copy verified role SOPs, and ignore noisy hype.</p>
+  <div class="kpi-row">
+    <div class="kpi-box"><div class="kpi">17</div><div class="muted" data-en="Interactive Drills (#18)" data-zh="实操排雷题 (#18)">Interactive Drills (#18)</div></div>
+    <div class="kpi-box"><div class="kpi">6</div><div class="muted" data-en="Role Playbooks (#19)" data-zh="岗位活体手册 (#19)">Role Playbooks (#19)</div></div>
+    <div class="kpi-box"><div class="kpi">12</div><div class="muted" data-en="Scorecard Scenarios (#20)" data-zh="体检情景题 (#20)">Scorecard Scenarios (#20)</div></div>
+    <div class="kpi-box"><div class="kpi">$79/mo</div><div class="muted" data-en="Wrapper Savings Found (#21)" data-zh="可省套壳月费 (#21)">Wrapper Savings Found (#21)</div></div>
+  </div>
+</section>
+<div class="grid">
+  <div class="card">
+    <h3>#18 · <span data-en="Hallucination & Privacy Gym" data-zh="排雷与防泄密演练馆">Hallucination & Privacy Gym</span></h3>
+    <p class="muted" data-en="Hands-on 3-minute scenarios with instant grading and daily rotation." data-zh="3 分钟真实翻车场景闯关，即时判分与每日精选。">Hands-on 3-minute scenarios with instant grading and daily rotation.</p>
+    <a class="btn" href="gym/index.html" data-en="Start Drills →" data-zh="开始刷题 →">Start Drills →</a>
+  </div>
+  <div class="card">
+    <h3>#19 · <span data-en="Living Role Playbooks" data-zh="岗位级活体工作流手册">Living Role Playbooks</span></h3>
+    <p class="muted" data-en="Copy-paste templates, never-paste redlines, and 3-step checklists for 6 non-tech roles." data-zh="6 大非技术岗位红线、一键复制模板与 3 步防翻车核查单。">Copy-paste templates, never-paste redlines, and 3-step checklists for 6 non-tech roles.</p>
+    <a class="btn" href="playbooks/index.html" data-en="Open Playbooks →" data-zh="查看手册 →">Open Playbooks →</a>
+  </div>
+  <div class="card">
+    <h3>#20 · <span data-en="3-Minute Fluency Scorecard" data-zh="3 分钟 AI 实战段位体检">3-Minute Fluency Scorecard</span></h3>
+    <p class="muted" data-en="5-dimension capability profile + shareable badge + 7-day remediation links." data-zh="五维能力雷达图 + 可复制段位卡 + 7 天精准补课清单。">5-dimension capability profile + shareable badge + 7-day remediation links.</p>
+    <a class="btn" href="scorecard/index.html" data-en="Take Scorecard →" data-zh="开始体检 →">Take Scorecard →</a>
+  </div>
+  <div class="card">
+    <h3>#21 · <span data-en="No-Hype Weekly Filter" data-zh="AI 反焦虑祛魅周报">No-Hype Weekly Filter</span></h3>
+    <p class="muted" data-en="3 things worth 5 minutes, 10 hype claims to ignore, and wrapper-savings matrix." data-zh="每周只说大实话：3 件值得学、10 条不必理、套壳会员省钱表。">3 things worth 5 minutes, 10 hype claims to ignore, and wrapper-savings matrix.</p>
+    <a class="btn" href="digest/index.html" data-en="Read Digest →" data-zh="阅读周报 →">Read Digest →</a>
+  </div>
+</div>
+<div class="card">
+  <h3 data-en="Machine-Readable Open Data" data-zh="开放结构化数据接口">Machine-Readable Open Data</h3>
+  <p class="muted">
+    <a href="data/drills.json">drills.json</a> ·
+    <a href="data/playbooks.json">playbooks.json</a> ·
+    <a href="data/assessment.json">assessment.json</a> ·
+    <a href="data/digest.json">digest.json</a> ·
+    <a href="llms.txt">llms.txt</a> ·
+    <a href="feed.xml">feed.xml</a>
+  </p>
+</div>
+</main>
+<footer>
+  <span data-en="DrillDesk — Independent Layer-1 Sandbox. 100% browser-local interactive drills. Educational use only; not legal, HR, or compliance advice." data-zh="DrillDesk — 独立第一层沙盒项目。100% 浏览器本地交互运行，仅作学习演练参考，不构成法律、人事或合规建议。">DrillDesk — Independent Layer-1 Sandbox. 100% browser-local interactive drills. Educational use only; not legal, HR, or compliance advice.</span>
+</footer>
+
+</body>
+</html>

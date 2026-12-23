@@ -1,0 +1,26 @@
+{
+  "project_name": "DrillDesk",
+  "project_root": ".",
+  "schedule": {
+    "timezone": "Asia/Shanghai",
+    "start_time": "01:00",
+    "hard_stop_time": "03:15",
+    "enforce_window_range": ["00:45", "03:30"],
+    "max_total_runtime_seconds": 900
+  },
+  "limits": {
+    "max_retries": 2,
+    "step_timeouts_seconds": {
+      "f1_collect": 60,
+      "f1_test": 60,
+      "f2_collect": 60,
+      "f2_test": 60,
+      "f3_collect": 60,
+      "f3_test": 60,
+      "f4_collect": 60,
+      "f4_test": 60,
+      "build_site": 60,
+      "publish_if_enabled": 120
+    }
+  }
+}

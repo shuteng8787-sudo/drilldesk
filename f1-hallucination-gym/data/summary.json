@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-12-23T10:53:46Z",
+  "drills_count": 17,
+  "daily_challenge_id": "hal-02",
+  "categories": {
+    "spot_hallucination": 6,
+    "redact_pii": 6,
+    "fix_prompt": 5
+  }
+}
