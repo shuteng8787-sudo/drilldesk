@@ -89,16 +89,24 @@ def load_or_update_archive(now_utc: datetime | None = None) -> dict[str, Any]:
 
     ordered = [by_week[k] for k in sorted(by_week.keys(), reverse=True)][:ARCHIVE_MAX_WEEKS]
     latest = ordered[0]
+    iso_y, iso_w, _ = ref.isocalendar()
+    current_iso_week = f"{iso_y}-W{iso_w:02d}"
+    issue_status = "current_week_published" if latest["week"] == current_iso_week else "no_new_issue_this_week"
     total_items = sum(len(it.get("worth_5_min", [])) + len(it.get("hype_to_ignore", [])) + len(it.get("wrapper_savings", [])) for it in ordered)
-    savings_mo = sum(int(x.get("typical_paid_usd_mo") or 0) for x in latest.get("wrapper_savings", []))
+    example_cost_sum = sum(int(x.get("typical_paid_usd_mo") or 0) for x in latest.get("wrapper_savings", []))
 
     return {
-        "schema_version": "f4-digest-v1",
+        "schema_version": "f4-digest-v2",
         "generated_at": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "current_iso_week": current_iso_week,
+        "latest_issue_week": latest["week"],
+        "issue_status": issue_status,
         "archive_weeks": len(ordered),
         "archive_cap_weeks": ARCHIVE_MAX_WEEKS,
         "total_items": total_items,
-        "latest_monthly_savings_usd": savings_mo,
+        "illustrative_wrapper_cost_sum_usd_mo": example_cost_sum,
+        "latest_monthly_savings_usd": example_cost_sum,
+        "savings_label": "Illustrative sum of typical paid wrapper subscriptions (not realized customer savings).",
         "issues": ordered,
     }
 
@@ -109,9 +117,12 @@ def main() -> int:
     (DATA_DIR / "digest.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = {
         "generated_at": payload["generated_at"],
+        "current_iso_week": payload["current_iso_week"],
+        "latest_issue_week": payload["latest_issue_week"],
+        "issue_status": payload["issue_status"],
         "archive_weeks": payload["archive_weeks"],
         "items_count": payload["total_items"],
-        "latest_monthly_savings_usd": payload["latest_monthly_savings_usd"],
+        "illustrative_wrapper_cost_sum_usd_mo": payload["illustrative_wrapper_cost_sum_usd_mo"],
     }
     (DATA_DIR / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False))

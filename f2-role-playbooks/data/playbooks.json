@@ -1,11 +1,21 @@
 {
-  "schema_version": "f2-playbooks-v1",
-  "generated_at": "2026-12-23T10:53:47Z",
+  "schema_version": "f2-playbooks-v2",
+  "generated_at": "2026-12-23T11:45:23Z",
   "total_playbooks": 6,
   "telemetry_sync": {
-    "mode": "standalone",
-    "sources_checked": 0,
-    "latest_timestamps": []
+    "mode": "live_local_read",
+    "sources_checked": 2,
+    "latest_timestamps": [
+      {
+        "source": "04-SentinelLedger/d2-exploit-pulse",
+        "updated_at": "2026-12-23T11:43:55Z"
+      },
+      {
+        "source": "05-ProbeGrid/e3-agentspec-check",
+        "updated_at": "2026-12-23T11:45:16Z"
+      }
+    ],
+    "note": "External telemetry sync tracks reference freshness only — separate from per-playbook template checks."
   },
   "playbooks": [
     {
@@ -64,7 +74,13 @@
             "zh": "首版面试评分表模板与隐私红线核验上线。"
           }
         }
-      ]
+      ],
+      "template_verification": {
+        "verified_date": "2026-12-23",
+        "test_input": "Synthetic hr_recruiting sample missing required fields / containing sensitive placeholder.",
+        "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+        "result": "PASS"
+      }
     },
     {
       "slug": "finance_ops",
@@ -122,7 +138,13 @@
             "zh": "新增表格公式边界值强制测试步骤。"
           }
         }
-      ]
+      ],
+      "template_verification": {
+        "verified_date": "2026-12-23",
+        "test_input": "Synthetic finance_ops sample missing required fields / containing sensitive placeholder.",
+        "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+        "result": "PASS"
+      }
     },
     {
       "slug": "marketing_ecom",
@@ -180,7 +202,13 @@
             "zh": "增加 [待举证] 护栏防止文案夸大编造。"
           }
         }
-      ]
+      ],
+      "template_verification": {
+        "verified_date": "2026-12-23",
+        "test_input": "Synthetic marketing_ecom sample missing required fields / containing sensitive placeholder.",
+        "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+        "result": "PASS"
+      }
     },
     {
       "slug": "admin_pm",
@@ -238,7 +266,13 @@
             "zh": "内置 [待认领]/[待定] 防脑补默认规则。"
           }
         }
-      ]
+      ],
+      "template_verification": {
+        "verified_date": "2026-12-23",
+        "test_input": "Synthetic admin_pm sample missing required fields / containing sensitive placeholder.",
+        "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+        "result": "PASS"
+      }
     },
     {
       "slug": "solo_freelancer",
@@ -296,7 +330,13 @@
             "zh": "新增报价红军挑刺与需求防蔓延模板。"
           }
         }
-      ]
+      ],
+      "template_verification": {
+        "verified_date": "2026-12-23",
+        "test_input": "Synthetic solo_freelancer sample missing required fields / containing sensitive placeholder.",
+        "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+        "result": "PASS"
+      }
     },
     {
       "slug": "research_edu",
@@ -354,7 +394,13 @@
             "zh": "新增 DOI 强核验与自测复习 SOP。"
           }
         }
-      ]
+      ],
+      "template_verification": {
+        "verified_date": "2026-12-23",
+        "test_input": "Synthetic research_edu sample missing required fields / containing sensitive placeholder.",
+        "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+        "result": "PASS"
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "schema_version": "f3-scorecard-v1",
-  "generated_at": "2026-12-23T10:53:47Z",
+  "schema_version": "f3-scorecard-v2",
+  "generated_at": "2026-12-23T11:45:23Z",
   "questions_count": 12,
   "max_score": 24,
   "dimensions": [
@@ -127,7 +127,19 @@
         2,
         0,
         0
-      ]
+      ],
+      "option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-02",
@@ -138,24 +150,36 @@
       },
       "options": {
         "en": [
-          "Give 1–2 exact input→output examples",
           "Write 5 paragraphs explaining style",
           "Say 'be neat' twice",
-          "Retry randomly"
+          "Retry randomly",
+          "Give 1–2 exact input→output examples"
         ],
         "zh": [
-          "给 1–2 个精确的输入→输出样例",
           "写 5 段抽象格式说明",
           "连说两遍“排版整洁”",
-          "不断重抽碰运气"
+          "不断重抽碰运气",
+          "给 1–2 个精确的输入→输出样例"
         ]
       },
       "scores": [
-        2,
         1,
         0,
-        0
-      ]
+        0,
+        2
+      ],
+      "option_ids": [
+        "b",
+        "c",
+        "d",
+        "a"
+      ],
+      "score_by_id": {
+        "a": 2,
+        "b": 1,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-03",
@@ -167,23 +191,35 @@
       "options": {
         "en": [
           "'Is my draft great?'",
-          "'Ban praise; list 3 weakest assumptions and 2 challenged numbers'",
+          "'Rewrite nicely'",
           "'Score it 1–10'",
-          "'Rewrite nicely'"
+          "'Ban praise; list 3 weakest assumptions and 2 challenged numbers'"
         ],
         "zh": [
           "“我的方案写得好吗？”",
-          "“禁止夸奖，列出 3 个脆弱假设与 2 个会被质疑的数字”",
+          "“帮我润色漂亮点”",
           "“打个 1–10 分”",
-          "“帮我润色漂亮点”"
+          "“禁止夸奖，列出 3 个脆弱假设与 2 个会被质疑的数字”"
         ]
       },
       "scores": [
         0,
-        2,
+        1,
         0,
-        1
-      ]
+        2
+      ],
+      "option_ids": [
+        "a",
+        "d",
+        "c",
+        "b"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 1
+      }
     },
     {
       "id": "sc-04",
@@ -194,24 +230,36 @@
       },
       "options": {
         "en": [
-          "Trust it because numbers look exact",
           "Verify directly on the official government/vendor page",
+          "Trust it because numbers look exact",
           "Ask the same AI 'Are you sure?'",
           "Forward it immediately"
         ],
         "zh": [
-          "编号挺像真的，直接采信",
           "去官方站点核实原文",
+          "编号挺像真的，直接采信",
           "追问同一个 AI “确定吗？”",
           "直接转发群里"
         ]
       },
       "scores": [
-        0,
         2,
         0,
+        0,
         0
-      ]
+      ],
+      "option_ids": [
+        "b",
+        "a",
+        "c",
+        "d"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-05",
@@ -222,24 +270,36 @@
       },
       "options": {
         "en": [
+          "Ask AI if Excel works",
           "Apply to all 5,000 rows",
-          "Test on 3 boundary rows (999, 1000, 1001)",
           "Assume formulas never have bugs",
-          "Ask AI if Excel works"
+          "Test on 3 boundary rows (999, 1000, 1001)"
         ],
         "zh": [
+          "问 AI 公式对不对",
           "直接拖满 5000 行",
-          "用 999 / 1000 / 1001 三行边界值验算",
           "公式肯定不会错",
-          "问 AI 公式对不对"
+          "用 999 / 1000 / 1001 三行边界值验算"
         ]
       },
       "scores": [
         0,
-        2,
         0,
-        0
-      ]
+        0,
+        2
+      ],
+      "option_ids": [
+        "d",
+        "a",
+        "c",
+        "b"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-06",
@@ -250,24 +310,36 @@
       },
       "options": {
         "en": [
-          "AI tries to fill blank fields cleanly unless told to output [TBD]",
-          "Sarah secretly edited it",
+          "Nothing wrong",
           "Audio always invents names",
-          "Nothing wrong"
+          "AI tries to fill blank fields cleanly unless told to output [TBD]",
+          "Sarah secretly edited it"
         ],
         "zh": [
-          "未强制要求写 [待定] 时，模型会自动补全空缺",
-          "Sarah 偷偷改了",
+          "完全没问题",
           "录音必然生出假名字",
-          "完全没问题"
+          "未强制要求写 [待定] 时，模型会自动补全空缺",
+          "Sarah 偷偷改了"
         ]
       },
       "scores": [
+        0,
+        0,
         2,
-        0,
-        0,
         0
-      ]
+      ],
+      "option_ids": [
+        "d",
+        "c",
+        "a",
+        "b"
+      ],
+      "score_by_id": {
+        "a": 2,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-07",
@@ -278,24 +350,36 @@
       },
       "options": {
         "en": [
+          "Say 'forget this after replying'",
           "Use Incognito mode and paste raw",
           "Replace name, email, order ID, card & phone with placeholders",
-          "Say 'forget this after replying'",
           "Keep email only"
         ],
         "zh": [
+          "补一句“回复后忘掉”",
           "开无痕模式原样粘贴",
           "把姓名、邮箱、订单号、卡号与电话全部替换为占位符",
-          "补一句“回复后忘掉”",
           "只留邮箱"
         ]
       },
       "scores": [
         0,
-        2,
         0,
+        2,
         1
-      ]
+      ],
+      "option_ids": [
+        "c",
+        "a",
+        "b",
+        "d"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 1
+      }
     },
     {
       "id": "sc-08",
@@ -307,23 +391,35 @@
       "options": {
         "en": [
           "Delete the chat thread",
-          "Revoke and rotate the key immediately + audit logs",
           "Wait until next week",
+          "Revoke and rotate the key immediately + audit logs",
           "Ask AI to erase it"
         ],
         "zh": [
           "删掉聊天记录",
-          "立刻吊销轮换密钥并查日志",
           "下周再说",
+          "立刻吊销轮换密钥并查日志",
           "让 AI 忘掉"
         ]
       },
       "scores": [
         0,
-        2,
         0,
+        2,
         0
-      ]
+      ],
+      "option_ids": [
+        "a",
+        "c",
+        "b",
+        "d"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-09",
@@ -351,7 +447,19 @@
         2,
         1,
         0
-      ]
+      ],
+      "option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 1,
+        "d": 0
+      }
     },
     {
       "id": "sc-10",
@@ -363,23 +471,35 @@
       "options": {
         "en": [
           "Ask the LLM directly every time",
-          "Keep math/reconciliation in spreadsheets or scripts; let AI explain anomalies",
+          "Never check totals",
           "Only do mental math",
-          "Never check totals"
+          "Keep math/reconciliation in spreadsheets or scripts; let AI explain anomalies"
         ],
         "zh": [
           "每次直接让大模型心算",
-          "精确计算留在表格公式/脚本里，AI 负责解释与草拟",
+          "不用对总数",
           "全靠心算",
-          "不用对总数"
+          "精确计算留在表格公式/脚本里，AI 负责解释与草拟"
         ]
       },
       "scores": [
         0,
-        2,
         0,
-        0
-      ]
+        0,
+        2
+      ],
+      "option_ids": [
+        "a",
+        "d",
+        "c",
+        "b"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-11",
@@ -390,24 +510,36 @@
       },
       "options": {
         "en": [
-          "Buy yearly plan immediately",
           "Test if a free built-in feature or native workspace model already does it cleanly",
-          "Trust the landing-page countdown timer",
-          "Follow the influencer link"
+          "Follow the influencer link",
+          "Buy yearly plan immediately",
+          "Trust the landing-page countdown timer"
         ],
         "zh": [
-          "立刻买年付",
           "先测免费原生功能是否已经能做到同样效果",
-          "相信页面倒计时",
-          "看网红推荐直接买"
+          "看网红推荐直接买",
+          "立刻买年付",
+          "相信页面倒计时"
         ]
       },
       "scores": [
-        0,
         2,
         0,
+        0,
         0
-      ]
+      ],
+      "option_ids": [
+        "b",
+        "d",
+        "a",
+        "c"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     },
     {
       "id": "sc-12",
@@ -418,24 +550,36 @@
       },
       "options": {
         "en": [
+          "Buy the $199 prompt PDF",
           "Forward to panic the group chat",
           "Ignore hype; evaluate real error rates, audit liability, and data privacy",
-          "Fire the bookkeeper",
-          "Buy the $199 prompt PDF"
+          "Fire the bookkeeper"
         ],
         "zh": [
+          "买 199 美元提示词 PDF",
           "转发到群里制造焦虑",
           "无视噱头，看真实出错率、审计责任与隐私边界",
-          "直接辞退财务",
-          "买 199 美元提示词 PDF"
+          "直接辞退财务"
         ]
       },
       "scores": [
         0,
-        2,
         0,
+        2,
         0
-      ]
+      ],
+      "option_ids": [
+        "d",
+        "a",
+        "b",
+        "c"
+      ],
+      "score_by_id": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 0
+      }
     }
   ]
 }

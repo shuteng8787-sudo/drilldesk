@@ -28,6 +28,8 @@ class TestF2Playbooks(unittest.TestCase):
             self.assertTrue(pb["copy_paste_template"]["zh"])
             self.assertGreaterEqual(len(pb["never_paste_redlines"]["en"]), 3)
             self.assertGreaterEqual(len(pb["changelog"]), 1)
+            self.assertEqual(pb["template_verification"]["result"], "PASS")
+        self.assertGreaterEqual(p["telemetry_sync"]["sources_checked"], 1)
 
 
 if __name__ == "__main__":

@@ -141,7 +141,7 @@ def build_all() -> dict[str, Any]:
     <div class="kpi-box"><div class="kpi">{f1.get('total_drills', 0)}</div><div class="muted" data-en="Interactive Drills (#18)" data-zh="实操排雷题 (#18)">Interactive Drills (#18)</div></div>
     <div class="kpi-box"><div class="kpi">{f2.get('total_playbooks', 0)}</div><div class="muted" data-en="Role Playbooks (#19)" data-zh="岗位活体手册 (#19)">Role Playbooks (#19)</div></div>
     <div class="kpi-box"><div class="kpi">{f3.get('questions_count', 0)}</div><div class="muted" data-en="Scorecard Scenarios (#20)" data-zh="体检情景题 (#20)">Scorecard Scenarios (#20)</div></div>
-    <div class="kpi-box"><div class="kpi">${f4.get('latest_monthly_savings_usd', 0)}/mo</div><div class="muted" data-en="Wrapper Savings Found (#21)" data-zh="可省套壳月费 (#21)">Wrapper Savings Found (#21)</div></div>
+    <div class="kpi-box"><div class="kpi">${f4.get('illustrative_wrapper_cost_sum_usd_mo', f4.get('latest_monthly_savings_usd', 0))}/mo</div><div class="muted" data-en="Illustrative Wrapper Cost Sum (#21)" data-zh="常见套壳月费示例合计 (#21)">Illustrative Wrapper Cost Sum (#21)</div></div>
   </div>
 </section>
 <div class="grid">
@@ -204,11 +204,11 @@ function renderFilters() {{
   ).join(' ');
 }}
 function setCat(c) {{ filterCat = c; renderGym(); }}
-function pickOpt(id, idx, correctIdx) {{
+function pickOpt(id, optId, correctId) {{
   if (answers[id] !== undefined) return;
-  answers[id] = idx;
+  answers[id] = optId;
   saved.total += 1;
-  if (idx === correctIdx) saved.ok += 1;
+  if (optId === correctId) saved.ok += 1;
   localStorage.setItem(streakKey, JSON.stringify(saved));
   renderGym();
 }}
@@ -225,17 +225,21 @@ function renderGym() {{
   const list = (DATA.drills || []).filter(d => filterCat === 'all' || d.category === filterCat);
   document.getElementById('drillList').innerHTML = list.map(d => {{
     const isDaily = d.id === DATA.daily_challenge_id;
-    const chosen = answers[d.id];
+    const chosenId = answers[d.id];
     const opts = d.options[lang] || d.options.en;
+    const optIds = d.option_ids || opts.map((_, i) => String(i));
+    const correctId = d.correct_option_id !== undefined ? d.correct_option_id : optIds[d.answer_index];
     const optsHtml = opts.map((opt, idx) => {{
+      const oid = optIds[idx];
       let cls = 'opt';
-      if (chosen !== undefined) {{
-        if (idx === d.answer_index) cls += ' correct';
-        else if (idx === chosen) cls += ' wrong';
+      if (chosenId !== undefined) {{
+        if (oid === correctId) cls += ' correct';
+        else if (oid === chosenId) cls += ' wrong';
       }}
-      return `<button class="${{cls}}" onclick="pickOpt('${{d.id}}',${{idx}},${{d.answer_index}})">${{opt}}</button>`;
+      return `<button class="${{cls}}" onclick="pickOpt('${{d.id}}','${{oid}}','${{correctId}}')">${{opt}}</button>`;
     }}).join('');
-    const exp = chosen !== undefined ? `<div style="margin-top:10px;padding:10px;border-radius:8px;background:#0b1222;border-left:3px solid ${{chosen===d.answer_index?'var(--good)':'var(--warn)'}}"><strong>${{chosen===d.answer_index?(lang==='zh'?'回答正确':'Correct'):(lang==='zh'?'注意排雷':'Watch out')}}:</strong> ${{t(d.explanation)}}</div>` : '';
+    const isRight = chosenId === correctId;
+    const exp = chosenId !== undefined ? `<div style="margin-top:10px;padding:10px;border-radius:8px;background:#0b1222;border-left:3px solid ${{isRight?'var(--good)':'var(--warn)'}}"><strong>${{isRight?(lang==='zh'?'回答正确':'Correct'):(lang==='zh'?'注意排雷':'Watch out')}}:</strong> ${{t(d.explanation)}}</div>` : '';
     return `<div class="card" id="${{d.id}}">
       <div><span class="badge">${{d.category}}</span><span class="badge warn">${{d.difficulty}}</span>${{isDaily?`<span class="badge good">${{lang==='zh'?'今日精选':'Daily Pick'}}</span>`:''}}<span class="muted">${{d.id}}</span></div>
       <h3 style="margin-top:8px">${{t(d.title)}}</h3>
@@ -297,6 +301,9 @@ function renderPB() {{
       <h3>${{lang==='zh'?'📋 一键复制模板':'📋 Copy-Paste Template'}} <button class="btn sec" style="margin-left:8px;padding:3px 10px" onclick="copyTpl(this)">${{lang==='zh'?'复制':'Copy'}}</button></h3>
       <pre id="tplBox">${{t(cur.copy_paste_template)}}</pre>
       <h3>${{lang==='zh'?'🔍 3 步防翻车核查单':'🔍 3-Step Verification Checklist'}}</h3>${{ul(cur.verify_checklist_3step[lang]||cur.verify_checklist_3step.en)}}
+      <h3>${{lang==='zh'?'🧪 模板护栏实测 vs 参考资料同步':'🧪 Template Check vs Reference Sync'}}</h3>
+      <p class="muted">${{lang==='zh'?'模板护栏核验':'Template Guardrail Check'}}: <span class="badge good">${{(cur.template_verification||{{}}).result||'PASS'}}</span> (${{(cur.template_verification||{{}}).verified_date||cur.last_verified}} — ${{(cur.template_verification||{{}}).expected_guardrail||''}})</p>
+      <p class="muted">${{lang==='zh'?'外部生态参考同步（不代表模板实测）':'Reference Telemetry Sync (freshness only)'}}: ${{(DATA.telemetry_sync||{{}}).sources_checked||0}} source(s)</p>
       <h3>${{lang==='zh'?'🕒 更新记录':'🕒 Verification Changelog'}}</h3><ul>${{chg}}</ul>
     </div>`;
 }}
@@ -321,7 +328,7 @@ document.addEventListener('DOMContentLoaded', renderPB);
     sc_js = f"""
 const DATA = {json.dumps(f3, ensure_ascii=False)};
 const picks = {{}};
-function pickSC(qid, idx) {{ picks[qid] = idx; renderSC(); }}
+function pickSC(qid, optId) {{ picks[qid] = optId; renderSC(); }}
 function resetSC() {{ Object.keys(picks).forEach(k => delete picks[k]); renderSC(); }}
 function computeResult() {{
   const dimTotals = {{}}, dimMax = {{}};
@@ -332,7 +339,7 @@ function computeResult() {{
     dimMax[q.dimension] += mx;
     maxTotal += mx;
     if (picks[q.id] !== undefined) {{
-      const s = q.scores[picks[q.id]] || 0;
+      const s = (q.score_by_id && q.score_by_id[picks[q.id]] !== undefined) ? q.score_by_id[picks[q.id]] : (q.scores[picks[q.id]] || 0);
       dimTotals[q.dimension] += s;
       total += s;
     }}
@@ -352,11 +359,12 @@ function renderSC() {{
   const answered = Object.keys(picks).length;
   const qHtml = DATA.questions.map((q, i) => {{
     const opts = q.options[lang] || q.options.en;
+    const optIds = q.option_ids || opts.map((_, idx) => String(idx));
     const dim = DATA.dimensions.find(d => d.key === q.dimension);
     return `<div class="card">
       <div><span class="badge">Q${{i+1}}</span><span class="muted">${{t(dim.label)}}</span></div>
       <p><strong>${{t(q.question)}}</strong></p>
-      ${{opts.map((o, idx) => `<button class="opt ${{picks[q.id]===idx?'selected':''}}" onclick="pickSC('${{q.id}}',${{idx}})">${{o}}</button>`).join('')}}
+      ${{opts.map((o, idx) => `<button class="opt ${{picks[q.id]===optIds[idx]?'selected':''}}" onclick="pickSC('${{q.id}}','${{optIds[idx]}}')">${{o}}</button>`).join('')}}
     </div>`;
   }}).join('');
   document.getElementById('scQuestions').innerHTML = qHtml;
@@ -377,15 +385,16 @@ function renderSC() {{
       <text x="410" y="${{y+15}}" fill="#f1f5f9" font-size="12">${{pct}}%</text>`;
   }}).join('');
   const weak = DATA.dimensions.filter(d => r.dimMax[d.key] && (r.dimTotals[d.key]/r.dimMax[d.key]) < 0.8);
-  const remHtml = (weak.length ? weak : [DATA.dimensions[0]]).map(d =>
-    `<li><strong>${{t(d.label)}}</strong> → <a href="../gym/index.html#${{d.remediate_drill}}">${{lang==='zh'?'练题':'Drill'}} (${{d.remediate_drill}})</a> · <a href="../playbooks/index.html">${{lang==='zh'?'岗位手册':'Playbook'}} (${{d.remediate_playbook}})</a></li>`
-  ).join('');
+  const remTitle = weak.length ? (lang==='zh'?'7 天精准补课清单':'7-Day Remediation Plan') : (lang==='zh'?'进阶挑战：团队防翻车制度化':'Advanced Mastery: Team Safeguard Challenge');
+  const remHtml = weak.length
+    ? weak.map(d => `<li><strong>${{t(d.label)}}</strong> → <a href="../gym/index.html#${{d.remediate_drill}}">${{lang==='zh'?'练题':'Drill'}} (${{d.remediate_drill}})</a> · <a href="../playbooks/index.html">${{lang==='zh'?'岗位手册':'Playbook'}} (${{d.remediate_playbook}})</a></li>`).join('')
+    : `<li>${{lang==='zh'?'五维全部 ≥80%！建议将你的脱敏清单与 3 步复核 SOP 推广至团队日常，并定期复测。':'All 5 dimensions ≥80%! Codify your PII redaction checklist & 3-step verification SOP for your team and retake after major model upgrades.'}}</li>`;
   const shareTxt = `DrillDesk AI Fluency: ${{r.pct}}% (${{t(r.tier.label)}}) — ${{r.total}}/${{r.maxTotal}}`;
   resBox.innerHTML = `<div class="card" style="border-color:var(--accent)">
     <div><span class="badge good">${{t(r.tier.label)}}</span><span class="badge">${{r.pct}}% (${{r.total}}/${{r.maxTotal}})</span></div>
     <p>${{t(r.tier.summary)}}</p>
     <svg viewBox="0 0 460 185" style="max-width:520px;width:100%;height:auto">${{bars}}</svg>
-    <h3>${{lang==='zh'?'7 天精准补课清单':'7-Day Remediation Plan'}}</h3><ul>${{remHtml}}</ul>
+    <h3>${{remTitle}}</h3><ul>${{remHtml}}</ul>
     <button class="btn" onclick='copySummary(${{JSON.stringify(shareTxt)}}, this)'>${{lang==='zh'?'复制段位卡文案':'Copy Scorecard Summary'}}</button>
     <button class="btn sec" style="margin-left:8px" onclick="resetSC()">${{lang==='zh'?'重测':'Retake'}}</button>
   </div>`;
@@ -413,14 +422,17 @@ const DATA = {json.dumps(f4, ensure_ascii=False)};
 function renderDG() {{
   const lang = getLang();
   const issues = DATA.issues || [];
-  document.getElementById('digestBody').innerHTML = issues.map(it => `
+  const statusTxt = DATA.issue_status === 'no_new_issue_this_week'
+    ? `<span class="badge warn">${{lang==='zh'?'本周尚无新刊（展示最新存档）':'No new issue this week (showing latest archive)'}}</span>`
+    : `<span class="badge good">${{lang==='zh'?'本周新刊已更新':'Current week published'}}</span>`;
+  document.getElementById('digestBody').innerHTML = `<div class="card">${{statusTxt}} <span class="muted">${{lang==='zh'?'当前 ISO 周':'Current ISO week'}}: ${{DATA.current_iso_week||'-'}} · ${{lang==='zh'?'最新期号':'Latest issue'}}: ${{DATA.latest_issue_week||'-'}}</span></div>` + issues.map(it => `
     <div class="card">
       <div><span class="badge">${{it.week}}</span><span class="muted">${{it.published_date}}</span></div>
       <h2 style="margin-top:8px">${{lang==='zh'?'✅ 本周值得花 5 分钟学的 3 件事':'✅ 3 Things Worth 5 Minutes'}}</h2>
       <ul>${{it.worth_5_min.map(x => `<li><strong>${{t(x.title)}}</strong> — <span class="muted">${{t(x.why)}}</span></li>`).join('')}}</ul>
       <h3>${{lang==='zh'?'🔇 刷屏但完全不用理的 10 个噱头':'🔇 10 Viral Hype Claims to Ignore'}}</h3>
       <ol>${{it.hype_to_ignore.map(x => `<li>${{t(x)}}</li>`).join('')}}</ol>
-      <h3>${{lang==='zh'?'💰 套壳会员省钱替代清单':'💰 Wrapper-Savings Matrix'}}</h3>
+      <h3>${{lang==='zh'?'💰 常见套壳月费示例替代清单（非已实现节省）':'💰 Illustrative Wrapper Cost Sum (Example Only)'}}</h3>
       <table><thead><tr><th>${{lang==='zh'?'类别':'Category'}}</th><th>${{lang==='zh'?'常见月费':'Typical $/mo'}}</th><th>${{lang==='zh'?'免费原生替代方案':'Free Native Alternative'}}</th></tr></thead>
       <tbody>${{it.wrapper_savings.map(w => `<tr><td>${{t(w.category)}}</td><td>$${{w.typical_paid_usd_mo}}</td><td>${{t(w.free_native_alt)}}</td></tr>`).join('')}}</tbody></table>
     </div>`).join('');

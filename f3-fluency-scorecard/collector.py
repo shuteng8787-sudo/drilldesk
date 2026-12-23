@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from datetime import datetime, timezone
@@ -105,17 +106,39 @@ QUESTIONS: list[dict[str, Any]] = [
 ]
 
 
+def _shuffle_questions_stable(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Assign stable option IDs (a/b/c/d) and deterministically shuffle display order per question."""
+    out: list[dict[str, Any]] = []
+    for q in questions:
+        item = dict(q)
+        en_opts = list(q["options"]["en"])
+        zh_opts = list(q["options"]["zh"])
+        scores = list(q["scores"])
+        opt_ids = [chr(97 + i) for i in range(len(en_opts))]
+        ranked = sorted(
+            range(len(en_opts)),
+            key=lambda i: hashlib.sha256(f"f3-shuffle-v2:{q['id']}:{opt_ids[i]}".encode("utf-8")).hexdigest(),
+        )
+        item["options"] = {"en": [en_opts[i] for i in ranked], "zh": [zh_opts[i] for i in ranked]}
+        item["option_ids"] = [opt_ids[i] for i in ranked]
+        item["scores"] = [scores[i] for i in ranked]
+        item["score_by_id"] = {opt_ids[i]: scores[i] for i in range(len(opt_ids))}
+        out.append(item)
+    return out
+
+
 def build_payload(now_utc: datetime | None = None) -> dict[str, Any]:
     ref = now_utc or datetime.now(timezone.utc)
-    max_score = sum(max(q["scores"]) for q in QUESTIONS)
+    shuffled = _shuffle_questions_stable(QUESTIONS)
+    max_score = sum(max(q["scores"]) for q in shuffled)
     return {
-        "schema_version": "f3-scorecard-v1",
+        "schema_version": "f3-scorecard-v2",
         "generated_at": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "questions_count": len(QUESTIONS),
+        "questions_count": len(shuffled),
         "max_score": max_score,
         "dimensions": DIMENSIONS,
         "tiers": TIERS,
-        "questions": QUESTIONS,
+        "questions": shuffled,
     }
 
 

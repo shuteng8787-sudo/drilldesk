@@ -569,21 +569,50 @@ def _pick_daily_challenge(drills: list[dict[str, Any]], utc_day: str) -> str:
     return str(drills[idx]["id"])
 
 
+def _shuffle_drills_stable(drills: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Assign stable option IDs (a/b/c/d) and deterministically balance correct answer positions."""
+    out: list[dict[str, Any]] = []
+    for d in drills:
+        item = dict(d)
+        en_opts = list(d["options"]["en"])
+        zh_opts = list(d["options"]["zh"])
+        orig_ans = int(d["answer_index"])
+        opt_ids = [chr(97 + i) for i in range(len(en_opts))]
+        correct_id = opt_ids[orig_ans]
+
+        # Deterministic permutation seeded by drill ID so EN/ZH share identical order & balanced slots
+        ranked = sorted(
+            range(len(en_opts)),
+            key=lambda i: hashlib.sha256(f"f1-shuffle-v2:{d['id']}:{opt_ids[i]}".encode("utf-8")).hexdigest(),
+        )
+        new_opts_en = [{"id": opt_ids[i], "text": en_opts[i]} for i in ranked]
+        new_opts_zh = [{"id": opt_ids[i], "text": zh_opts[i]} for i in ranked]
+        new_ans_idx = next(pos for pos, i in enumerate(ranked) if i == orig_ans)
+
+        item["options"] = {"en": [o["text"] for o in new_opts_en], "zh": [o["text"] for o in new_opts_zh]}
+        item["option_ids"] = [o["id"] for o in new_opts_en]
+        item["correct_option_id"] = correct_id
+        item["answer_index"] = new_ans_idx
+        out.append(item)
+    return out
+
+
 def build_payload(now_utc: datetime | None = None) -> dict[str, Any]:
     ref = now_utc or datetime.now(timezone.utc)
     utc_day = ref.strftime("%Y-%m-%d")
+    shuffled = _shuffle_drills_stable(DRILLS)
     categories: dict[str, int] = {}
-    for d in DRILLS:
+    for d in shuffled:
         cat = str(d["category"])
         categories[cat] = categories.get(cat, 0) + 1
     return {
-        "schema_version": "f1-drills-v1",
+        "schema_version": "f1-drills-v2",
         "generated_at": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "daily_date_utc": utc_day,
-        "daily_challenge_id": _pick_daily_challenge(DRILLS, utc_day),
-        "total_drills": len(DRILLS),
+        "daily_challenge_id": _pick_daily_challenge(shuffled, utc_day),
+        "total_drills": len(shuffled),
         "categories": categories,
-        "drills": DRILLS,
+        "drills": shuffled,
     }
 
 

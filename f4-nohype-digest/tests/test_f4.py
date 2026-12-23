@@ -22,7 +22,13 @@ class TestF4Digest(unittest.TestCase):
         self.assertEqual(len(latest["worth_5_min"]), 3)
         self.assertEqual(len(latest["hype_to_ignore"]), 10)
         self.assertGreaterEqual(len(latest["wrapper_savings"]), 3)
-        self.assertGreater(p["latest_monthly_savings_usd"], 0)
+        self.assertGreater(p["illustrative_wrapper_cost_sum_usd_mo"], 0)
+
+    def test_stale_week_reports_no_new_issue(self) -> None:
+        from datetime import datetime, timezone
+        p = mod.load_or_update_archive(datetime(2027, 1, 13, 12, 0, tzinfo=timezone.utc))
+        self.assertEqual(p["latest_issue_week"], "2026-W52")
+        self.assertEqual(p["issue_status"], "no_new_issue_this_week")
 
 
 if __name__ == "__main__":

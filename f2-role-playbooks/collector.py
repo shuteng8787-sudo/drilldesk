@@ -316,34 +316,53 @@ PLAYBOOKS: list[dict[str, Any]] = [
 def _read_sibling_telemetry_date() -> dict[str, Any]:
     """Read-only timestamp sync from sibling telemetry snapshots (zero cross-brand claims)."""
     candidates = [
-        ROOT_DIR.parent / "04-SentinelLedger" / "d2-exploit-pulse" / "data" / "summary.json",
-        ROOT_DIR.parent / "05-ProbeGrid" / "e3-agentspec-check" / "data" / "summary.json",
+        ROOT_DIR.parent / "04-SentinelLedger" / "d2-exploit-pulse" / "data" / "exploits_latest.json",
+        ROOT_DIR.parent / "05-ProbeGrid" / "e3-agentspec-check" / "data" / "conformance_latest.json",
     ]
     checked: list[dict[str, str]] = []
     for fp in candidates:
         if fp.exists():
             try:
                 obj = json.loads(fp.read_text(encoding="utf-8", errors="replace"))
-                ts = str(obj.get("generated_at") or obj.get("updated_at") or "")
+                ts = str(obj.get("generated_at") or obj.get("updated_at") or (obj.get("summary") or {}).get("generated_at") or "")
                 if ts:
-                    checked.append({"source": fp.parent.parent.name, "updated_at": ts})
+                    checked.append({"source": f"{fp.parent.parent.parent.name}/{fp.parent.parent.name}", "updated_at": ts})
             except Exception:
                 continue
     return {
         "mode": "live_local_read" if checked else "standalone",
         "sources_checked": len(checked),
         "latest_timestamps": checked,
+        "note": "External telemetry sync tracks reference freshness only — separate from per-playbook template checks.",
     }
+
+
+def _enrich_template_verifications(playbooks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for pb in playbooks:
+        item = dict(pb)
+        tpl = str(pb["copy_paste_template"]["en"])
+        has_guard = any(tok in tpl for tok in ("[MISSING]", "[UNASSIGNED]", "[TBD]", "[NEEDS PROOF]", "[CONFIRM", "exact quotes", "OUT OF SCOPE"))
+        has_redline = len(pb["never_paste_redlines"]["en"]) >= 3
+        item["template_verification"] = {
+            "verified_date": pb["last_verified"],
+            "test_input": f"Synthetic {pb['slug']} sample missing required fields / containing sensitive placeholder.",
+            "expected_guardrail": "Template must include explicit abstention/placeholder token + >=3 redlines.",
+            "result": "PASS" if (has_guard and has_redline) else "FAIL",
+        }
+        out.append(item)
+    return out
 
 
 def build_payload(now_utc: datetime | None = None) -> dict[str, Any]:
     ref = now_utc or datetime.now(timezone.utc)
+    enriched = _enrich_template_verifications(PLAYBOOKS)
     return {
-        "schema_version": "f2-playbooks-v1",
+        "schema_version": "f2-playbooks-v2",
         "generated_at": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "total_playbooks": len(PLAYBOOKS),
+        "total_playbooks": len(enriched),
         "telemetry_sync": _read_sibling_telemetry_date(),
-        "playbooks": PLAYBOOKS,
+        "playbooks": enriched,
     }
 
 

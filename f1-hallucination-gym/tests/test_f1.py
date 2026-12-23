@@ -41,6 +41,16 @@ class TestF1Drills(unittest.TestCase):
         ids = {d["id"] for d in a["drills"]}
         self.assertIn(a["daily_challenge_id"], ids)
 
+    def test_no_fixed_position_guessing_bias(self) -> None:
+        p = mod.build_payload(datetime(2026, 12, 23, tzinfo=timezone.utc))
+        total = p["total_drills"]
+        for pos in range(4):
+            hits = sum(1 for d in p["drills"] if d["answer_index"] == pos)
+            self.assertLessEqual(hits / total, 0.5, f"Position {pos} over-represented: {hits}/{total}")
+        for d in p["drills"]:
+            idx = d["option_ids"].index(d["correct_option_id"])
+            self.assertEqual(idx, d["answer_index"])
+
 
 if __name__ == "__main__":
     unittest.main()
