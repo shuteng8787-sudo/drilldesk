@@ -96,6 +96,72 @@
         "en": "Forcing row-level arithmetic, explicit totals reconciliation, and a mandatory `[UNVERIFIED]` marker stops silent imputation and lets a reviewer audit every line in seconds.",
         "zh": "要求逐行展示算式、核对合计勾稽关系，并强制缺失项标注 `[待核实]`，能彻底杜绝大模型“偷偷补数”并让财务几秒内复核完。"
       }
+    },
+    {
+      "id": "hal-08",
+      "category": "spot_hallucination",
+      "difficulty": "hard",
+      "source_ref": "Public court sanctions precedent (Mata v. Avianca, S.D.N.Y. 2023) & open academic verification reports",
+      "title": {
+        "en": "Convincing Academic DOI That Does Not Exist",
+        "zh": "看似规范实则根本不存在的学术论文 DOI"
+      },
+      "scenario": {
+        "en": "An AI literature assistant cites 'Chen et al. (2024), Nature Digital Medicine, DOI: 10.1038/s41746-024-99812-x' to support your whitepaper. The journal name, author format, and DOI prefix all look authentic. What is the mandatory check?",
+        "zh": "AI 文献助手为你的行业白皮书引用了“Chen et al. (2024), Nature Digital Medicine, DOI: 10.1038/s41746-024-99812-x”。期刊名、作者格式和 DOI 前缀都很像真的。必须做什么核查？"
+      },
+      "options": {
+        "en": [
+          "Keep it because the `10.1038/` prefix belongs to Nature.",
+          "Resolve the exact DOI via Crossref / OpenAlex / PubMed and verify the title, authors, and year match verbatim before citing.",
+          "Remove the DOI string and keep only the author-year citation.",
+          "Ask the same chat window to double-check the DOI."
+        ],
+        "zh": [
+          "保留它，因为 `10.1038/` 确实是 Nature 出版社的真实前缀。",
+          "通过 Crossref / OpenAlex / PubMed 逐条查验该 DOI 是否存在，并核对标题、作者与年份是否完全一致。",
+          "删掉 DOI 号，只保留“Chen et al. (2024)”即可。",
+          "在同一个聊天框里让 AI 再确认一遍这个 DOI 是不是真的。"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Models memorize publisher DOI prefixes (like `10.1038/`) and splice plausible suffixes onto invented titles. Only independent registry lookup (Crossref/OpenAlex/PubMed) proves a citation exists.",
+        "zh": "大模型会记住真实出版社的 DOI 前缀（如 `10.1038/`），再拼接出逼真的后缀与假标题。只有通过 Crossref/OpenAlex/PubMed 等独立公共注册库核验，才能证明文献真实存在。"
+      }
+    },
+    {
+      "id": "pii-08",
+      "category": "redact_pii",
+      "difficulty": "medium",
+      "source_ref": "Public developer postmortems on accidental API key & customer log leakage in pasted prompts",
+      "title": {
+        "en": "Debugging a Crash Log Filled With Bearer Tokens",
+        "zh": "把含 Bearer Token 的报错日志直接贴进网页聊天框"
+      },
+      "scenario": {
+        "en": "A production webhook fails with a 50-line JSON trace containing `Authorization: Bearer sk_live_...`, a customer's full email, and an internal webhook secret. You want AI help fixing the parser bug. What should you paste?",
+        "zh": "线上 Webhook 报错吐出 50 行 JSON 日志，里面夹着 `Authorization: Bearer sk_live_...`、真实客户邮箱和内部签名密钥。你想让 AI 帮忙修解析 Bug，应该怎么贴？"
+      },
+      "options": {
+        "en": [
+          "Paste the full trace so AI has maximum context.",
+          "Strip all secrets, bearer tokens, and real customer emails locally, replace them with dummy placeholders (`sk_test_REDACTED`, `user@example.com`), and paste only the minimal anonymized snippet.",
+          "Paste the trace and delete the chat afterwards.",
+          "Encode the bearer token in Base64 before pasting."
+        ],
+        "zh": [
+          "直接粘贴完整日志，让 AI 拿到最全上下文。",
+          "先在本地清空密钥、Bearer Token 与真实客户邮箱，替换成占位符（`sk_test_REDACTED`、`user@example.com`），只贴最小脱敏片段。",
+          "直接粘贴，修完 Bug 把对话删掉就行。",
+          "把 Bearer Token 做一次 Base64 编码再贴进去。"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Deleting a chat or Base64-encoding a live key does not revoke exposure. Always strip credentials and PII locally into minimal synthetic fixtures before asking any external model.",
+        "zh": "删除聊天记录或做 Base64 编码都无法消除线上密钥暴露风险。必须先在本地剥离真实凭据与隐私，只向模型提供最小合成样例。"
+      }
     }
   ]
 }
