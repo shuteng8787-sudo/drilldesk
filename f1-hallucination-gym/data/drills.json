@@ -1,13 +1,16 @@
 {
   "schema_version": "f1-drills-v2",
-  "generated_at": "2026-12-23T17:05:40Z",
-  "daily_date_utc": "2026-12-23",
-  "daily_challenge_id": "hal-02",
-  "total_drills": 17,
+  "generated_at": "2026-12-24T00:03:21Z",
+  "daily_date_shanghai": "2026-12-24",
+  "daily_date_utc": "2026-12-24",
+  "daily_challenge_id": "hal-04",
+  "seed_drills_count": 17,
+  "incremental_drills_count": 3,
+  "total_drills": 20,
   "categories": {
-    "spot_hallucination": 6,
-    "redact_pii": 6,
-    "fix_prompt": 5
+    "spot_hallucination": 7,
+    "redact_pii": 7,
+    "fix_prompt": 6
   },
   "drills": [
     {
@@ -670,6 +673,123 @@
         "b",
         "d",
         "a"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "hal-07",
+      "category": "spot_hallucination",
+      "difficulty": "medium",
+      "title": {
+        "en": "Fabricated Customer Quote in Pitch Deck",
+        "zh": "销售 PPT 里被 AI 捏造的客户证言"
+      },
+      "scenario": {
+        "en": "You ask AI to make a sales slide more persuasive. It outputs: '\"We cut onboarding time by 62% in 30 days\" — VP of Operations, Northwind Logistics', even though you never pasted any customer quotes. What is the real risk?",
+        "zh": "你让 AI 把销售 PPT 改得更有说服力，它自动补了一句：“‘我们在 30 天内把入职周期缩短了 62%’——Northwind Logistics 运营副总裁”，但你从未给过任何客户原话。真正的风险是什么？"
+      },
+      "options": {
+        "en": [
+          "It is safe as long as you change 62% to 60%.",
+          "The quote is too short to look impressive.",
+          "Only change the VP title to Director and ship it.",
+          "It is a fabricated endorsement attributed to a real-sounding company; publishing it risks fraud, legal complaints, and lost trust."
+        ],
+        "zh": [
+          "只要把 62% 改成 60% 就没问题。",
+          "引语太短，显得不够震撼。",
+          "只要把“运营副总裁”改成“总监”就能直接用。",
+          "这是凭空捏造并安在逼真公司名头上的虚假证言；对外发布将面临法律投诉、欺诈风险与信任崩塌。"
+        ]
+      },
+      "answer_index": 3,
+      "explanation": {
+        "en": "Generative models optimize for persuasive structure and routinely invent testimonials and metrics. Never ship a quote, logo, or percentage unless traced to a signed customer approval or logged internal record.",
+        "zh": "大模型为迎合“有说服力”的指令，极易编造逼真的证言与百分比。任何客户引语、Logo 或量化战绩，必须溯源到已授权的原件记录。"
+      },
+      "option_ids": [
+        "c",
+        "a",
+        "d",
+        "b"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "pii-07",
+      "category": "redact_pii",
+      "difficulty": "hard",
+      "title": {
+        "en": "Signed Vendor SOW in a Free OCR Chatbot",
+        "zh": "把盖章供应商合同扔进免费 PDF 机器人"
+      },
+      "scenario": {
+        "en": "A colleague wants to pull deliverables out of a scanned 8-page vendor SOW that includes the vendor's tax ID (EIN), wire routing/account numbers, and the signatory's passport ID. They plan to upload it to a free consumer web OCR chatbot. What is the right call?",
+        "zh": "同事想从一份 8 页扫描版供应商合同（SOW）里提取交付清单，文件里含对方税号（EIN）、银行汇款路由/账号及签字人护照号，打算直接上传到免费网页版 PDF/OCR 聊天机器人。正确的做法是？"
+      },
+      "options": {
+        "en": [
+          "Block the upload; redact tax IDs, bank details, and ID numbers locally first, or only extract the scope-of-work pages inside an approved zero-retention tool.",
+          "Password-protect nothing and just rename the file `draft_scan.pdf`.",
+          "Ask the chatbot to ignore page 8 before uploading.",
+          "Upload the full scan since PDF images are harder to scrape."
+        ],
+        "zh": [
+          "立即叫停；先在本地涂黑遮盖税号、银行账号和证件号，或仅截取工作范围页在合规零留存企业工具中处理。",
+          "把文件名改成 `draft_scan.pdf` 再上传。",
+          "上传前先在对话框叮嘱它“请忽略第 8 页”。",
+          "直接传扫描件，图片格式比纯文本更难被窃取。"
+        ]
+      },
+      "answer_index": 0,
+      "explanation": {
+        "en": "OCR tools parse every visible pixel on uploaded pages — verbal instructions ('ignore page 8') do nothing to prevent transmission or logging. Strip/redact financial and ID pages locally before extraction.",
+        "zh": "OCR 会完整识别并传输上传页面上的所有像素，“请忽略第 8 页”对云端留存毫无保护作用。必须在上传前先做本地删页或物理遮盖脱敏。"
+      },
+      "option_ids": [
+        "b",
+        "d",
+        "c",
+        "a"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "prm-06",
+      "category": "fix_prompt",
+      "difficulty": "medium",
+      "title": {
+        "en": "Auditing a Monthly Budget Variance Table",
+        "zh": "用提示词让 AI 严查月度预算偏差表"
+      },
+      "scenario": {
+        "en": "You paste a CSV of actual vs. budget spend (one department is missing its baseline budget cell). Which prompt gives Finance an auditable variance check instead of made-up estimates?",
+        "zh": "你粘贴了一份各部门“实际支出 vs 预算”CSV（其中有一个部门漏填了预算基准列）。哪条提示词能给财务一份可复核的偏差核查表，而不是瞎猜填补？"
+      },
+      "options": {
+        "en": [
+          "'Analyze this budget quickly and tell me what looks good.'",
+          "'Compute variance = Actual - Budget row by row showing both math and row ID. Flag missing baseline cells as [UNVERIFIED] — never estimate them. Verify column totals equal the sum of rows.'",
+          "'Fill in reasonable budget numbers for any blank cells so the chart looks complete.'",
+          "'Summarize the spending trends in an inspiring tone.'"
+        ],
+        "zh": [
+          "“快速分析一下这份预算，看看哪里做得不错。”",
+          "“按行计算 偏差=实际-预算，并列出行号与算式。预算列缺失的一律标为 [待核实]，严禁估算补齐。最后复核汇总行是否等于各行之和。”",
+          "“帮空白单元格填个合理的预算数字，让图表更完整。”",
+          "“用鼓舞人心的语气总结一下支出趋势。”"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Forcing row-level arithmetic, explicit totals reconciliation, and a mandatory `[UNVERIFIED]` marker stops silent imputation and lets a reviewer audit every line in seconds.",
+        "zh": "要求逐行展示算式、核对合计勾稽关系，并强制缺失项标注 `[待核实]`，能彻底杜绝大模型“偷偷补数”并让财务几秒内复核完。"
+      },
+      "option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
       ],
       "correct_option_id": "b"
     }
