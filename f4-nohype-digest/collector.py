@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
+CONTENT_DIR = HERE / "content"
+EXTRA_ISSUES_FILE = CONTENT_DIR / "issues_archive.json"
 ARCHIVE_MAX_WEEKS = 52
+SHANGHAI_TZ = timezone(timedelta(hours=8))
 
 SEED_ISSUES: list[dict[str, Any]] = [
     {
@@ -71,8 +75,39 @@ SEED_ISSUES: list[dict[str, Any]] = [
 ]
 
 
-def load_or_update_archive(now_utc: datetime | None = None) -> dict[str, Any]:
+def _iso_week_key(week_str: str) -> tuple[int, int] | None:
+    m = re.fullmatch(r"(\d{4})-W(\d{2})", str(week_str or "").strip())
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2))
+
+
+def _is_valid_issue(it: Any) -> bool:
+    if not isinstance(it, dict):
+        return False
+    if _iso_week_key(str(it.get("week") or "")) is None:
+        return False
+    if not str(it.get("published_date") or "").strip():
+        return False
+    w5 = it.get("worth_5_min")
+    hype = it.get("hype_to_ignore")
+    sav = it.get("wrapper_savings")
+    return (
+        isinstance(w5, list) and len(w5) == 3
+        and isinstance(hype, list) and len(hype) == 10
+        and isinstance(sav, list) and len(sav) >= 3
+    )
+
+
+def load_or_update_archive(now_utc: datetime | None = None, extra_file: Path = EXTRA_ISSUES_FILE) -> dict[str, Any]:
     ref = now_utc or datetime.now(timezone.utc)
+    if ref.tzinfo is None:
+        ref = ref.replace(tzinfo=timezone.utc)
+    ref_utc = ref.astimezone(timezone.utc)
+    iso_y, iso_w, _ = ref_utc.astimezone(SHANGHAI_TZ).isocalendar()
+    current_key = (iso_y, iso_w)
+    current_iso_week = f"{iso_y}-W{iso_w:02d}"
+
     archive_file = DATA_DIR / "digest.json"
     existing_issues: list[dict[str, Any]] = []
     if archive_file.exists():
@@ -83,25 +118,50 @@ def load_or_update_archive(now_utc: datetime | None = None) -> dict[str, Any]:
         except Exception:
             existing_issues = []
 
-    by_week = {str(it.get("week")): it for it in existing_issues if isinstance(it, dict) and it.get("week")}
+    by_week: dict[str, dict[str, Any]] = {}
+    for it in existing_issues:
+        if _is_valid_issue(it):
+            by_week[str(it["week"])] = it
     for seed in SEED_ISSUES:
         by_week[seed["week"]] = seed
+    if extra_file and extra_file.exists():
+        try:
+            raw = json.loads(extra_file.read_text(encoding="utf-8", errors="replace"))
+            extra_list = raw if isinstance(raw, list) else (raw.get("issues") if isinstance(raw, dict) else [])
+        except Exception:
+            extra_list = []
+        for it in extra_list if isinstance(extra_list, list) else []:
+            if _is_valid_issue(it):
+                by_week[str(it["week"])] = it
 
-    ordered = [by_week[k] for k in sorted(by_week.keys(), reverse=True)][:ARCHIVE_MAX_WEEKS]
+    published_candidates: list[dict[str, Any]] = []
+    scheduled_upcoming_weeks = 0
+    for wk, it in by_week.items():
+        wkey = _iso_week_key(wk)
+        if wkey is None:
+            continue
+        if wkey <= current_key:
+            published_candidates.append(it)
+        else:
+            scheduled_upcoming_weeks += 1
+
+    if not published_candidates:
+        published_candidates = [dict(s) for s in SEED_ISSUES]
+
+    ordered = sorted(published_candidates, key=lambda x: _iso_week_key(str(x["week"])) or (0, 0), reverse=True)[:ARCHIVE_MAX_WEEKS]
     latest = ordered[0]
-    iso_y, iso_w, _ = ref.isocalendar()
-    current_iso_week = f"{iso_y}-W{iso_w:02d}"
     issue_status = "current_week_published" if latest["week"] == current_iso_week else "no_new_issue_this_week"
     total_items = sum(len(it.get("worth_5_min", [])) + len(it.get("hype_to_ignore", [])) + len(it.get("wrapper_savings", [])) for it in ordered)
     example_cost_sum = sum(int(x.get("typical_paid_usd_mo") or 0) for x in latest.get("wrapper_savings", []))
 
     return {
         "schema_version": "f4-digest-v2",
-        "generated_at": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": ref_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "current_iso_week": current_iso_week,
         "latest_issue_week": latest["week"],
         "issue_status": issue_status,
         "archive_weeks": len(ordered),
+        "scheduled_upcoming_weeks": scheduled_upcoming_weeks,
         "archive_cap_weeks": ARCHIVE_MAX_WEEKS,
         "total_items": total_items,
         "illustrative_wrapper_cost_sum_usd_mo": example_cost_sum,
@@ -121,6 +181,7 @@ def main() -> int:
         "latest_issue_week": payload["latest_issue_week"],
         "issue_status": payload["issue_status"],
         "archive_weeks": payload["archive_weeks"],
+        "scheduled_upcoming_weeks": payload["scheduled_upcoming_weeks"],
         "items_count": payload["total_items"],
         "illustrative_wrapper_cost_sum_usd_mo": payload["illustrative_wrapper_cost_sum_usd_mo"],
     }

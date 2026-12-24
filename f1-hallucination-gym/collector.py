@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +14,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
+CONTENT_DIR = HERE / "content"
+EXTRA_DRILLS_FILE = CONTENT_DIR / "drills_backlog.json"
+SHANGHAI_TZ = timezone(timedelta(hours=8))
+VALID_CATEGORIES = ("spot_hallucination", "redact_pii", "fix_prompt")
 
 DRILLS: list[dict[str, Any]] = [
     # --- Category 1: spot_hallucination (6 drills) ---
@@ -597,19 +601,75 @@ def _shuffle_drills_stable(drills: list[dict[str, Any]]) -> list[dict[str, Any]]
     return out
 
 
-def build_payload(now_utc: datetime | None = None) -> dict[str, Any]:
+def _is_valid_drill(d: Any) -> bool:
+    if not isinstance(d, dict):
+        return False
+    did = str(d.get("id") or "").strip()
+    if not did or d.get("category") not in VALID_CATEGORIES:
+        return False
+    for field in ("title", "scenario", "explanation"):
+        val = d.get(field)
+        if not isinstance(val, dict) or not str(val.get("en") or "").strip() or not str(val.get("zh") or "").strip():
+            return False
+    opts = d.get("options")
+    if not isinstance(opts, dict):
+        return False
+    en_opts = opts.get("en")
+    zh_opts = opts.get("zh")
+    if not (isinstance(en_opts, list) and isinstance(zh_opts, list) and len(en_opts) == len(zh_opts) and len(en_opts) >= 3):
+        return False
+    try:
+        ans = int(d["answer_index"])
+    except Exception:
+        return False
+    return 0 <= ans < len(en_opts)
+
+
+def load_all_drills(extra_file: Path = EXTRA_DRILLS_FILE) -> list[dict[str, Any]]:
+    """Merge hardcoded seed drills with validated external incremental JSON backlog."""
+    merged: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for d in DRILLS:
+        merged.append(dict(d))
+        seen_ids.add(str(d["id"]))
+    if extra_file and extra_file.exists():
+        try:
+            raw = json.loads(extra_file.read_text(encoding="utf-8", errors="replace"))
+            items = raw if isinstance(raw, list) else (raw.get("drills") if isinstance(raw, dict) else [])
+        except Exception:
+            items = []
+        for entry in items if isinstance(items, list) else []:
+            if not _is_valid_drill(entry):
+                continue
+            eid = str(entry["id"]).strip()
+            if eid in seen_ids:
+                continue
+            merged.append(dict(entry))
+            seen_ids.add(eid)
+    return merged
+
+
+def build_payload(now_utc: datetime | None = None, extra_file: Path = EXTRA_DRILLS_FILE) -> dict[str, Any]:
     ref = now_utc or datetime.now(timezone.utc)
-    utc_day = ref.strftime("%Y-%m-%d")
-    shuffled = _shuffle_drills_stable(DRILLS)
+    if ref.tzinfo is None:
+        ref = ref.replace(tzinfo=timezone.utc)
+    ref_utc = ref.astimezone(timezone.utc)
+    shanghai_day = ref_utc.astimezone(SHANGHAI_TZ).strftime("%Y-%m-%d")
+    utc_day = ref_utc.strftime("%Y-%m-%d")
+    all_drills = load_all_drills(extra_file)
+    shuffled = _shuffle_drills_stable(all_drills)
     categories: dict[str, int] = {}
     for d in shuffled:
         cat = str(d["category"])
         categories[cat] = categories.get(cat, 0) + 1
     return {
         "schema_version": "f1-drills-v2",
-        "generated_at": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": ref_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "daily_date_shanghai": shanghai_day,
         "daily_date_utc": utc_day,
-        "daily_challenge_id": _pick_daily_challenge(shuffled, utc_day),
+        "daily_challenge_id": _pick_daily_challenge(shuffled, shanghai_day),
+        "seed_drills_count": len(DRILLS),
+        "incremental_drills_count": len(shuffled) - len(DRILLS),
         "total_drills": len(shuffled),
         "categories": categories,
         "drills": shuffled,
@@ -622,7 +682,9 @@ def main() -> int:
     (DATA_DIR / "drills.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = {
         "generated_at": payload["generated_at"],
+        "daily_date_shanghai": payload["daily_date_shanghai"],
         "drills_count": payload["total_drills"],
+        "incremental_drills_count": payload["incremental_drills_count"],
         "daily_challenge_id": payload["daily_challenge_id"],
         "categories": payload["categories"],
     }

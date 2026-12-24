@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,11 +37,48 @@ class TestF1Drills(unittest.TestCase):
             self.assertTrue(0 <= d["answer_index"] < len(opts_en))
 
     def test_deterministic_daily_rotation(self) -> None:
-        a = mod.build_payload(datetime(2026, 12, 23, 1, 0, tzinfo=timezone.utc))
-        b = mod.build_payload(datetime(2026, 12, 23, 23, 0, tzinfo=timezone.utc))
+        a = mod.build_payload(datetime(2026, 12, 23, 17, 5, tzinfo=timezone.utc))
+        b = mod.build_payload(datetime(2026, 12, 24, 14, 0, tzinfo=timezone.utc))
+        self.assertEqual(a["daily_date_shanghai"], "2026-12-24")
+        self.assertEqual(b["daily_date_shanghai"], "2026-12-24")
         self.assertEqual(a["daily_challenge_id"], b["daily_challenge_id"])
         ids = {d["id"] for d in a["drills"]}
         self.assertIn(a["daily_challenge_id"], ids)
+
+    def test_incremental_backlog_loaded_and_validated(self) -> None:
+        p = mod.build_payload(datetime(2026, 12, 23, 17, 5, tzinfo=timezone.utc))
+        self.assertGreaterEqual(p["total_drills"], 20)
+        self.assertGreaterEqual(p["incremental_drills_count"], 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            extra = Path(tmp) / "custom_backlog.json"
+            extra.write_text(json.dumps({
+                "drills": [
+                    {
+                        "id": "hal-01",
+                        "category": "spot_hallucination",
+                        "difficulty": "easy",
+                        "title": {"en": "dup", "zh": "重复"},
+                        "scenario": {"en": "dup", "zh": "重复"},
+                        "options": {"en": ["a", "b", "c"], "zh": ["甲", "乙", "丙"]},
+                        "answer_index": 0,
+                        "explanation": {"en": "dup", "zh": "重复"},
+                    },
+                    {"id": "bad-01", "category": "invalid"},
+                    {
+                        "id": "hal-99",
+                        "category": "spot_hallucination",
+                        "difficulty": "easy",
+                        "title": {"en": "Custom", "zh": "自定义"},
+                        "scenario": {"en": "Scenario", "zh": "场景"},
+                        "options": {"en": ["A", "B", "C"], "zh": ["甲", "乙", "丙"]},
+                        "answer_index": 2,
+                        "explanation": {"en": "Because", "zh": "原因"},
+                    },
+                ]
+            }, ensure_ascii=False), encoding="utf-8")
+            custom = mod.build_payload(datetime(2026, 12, 23, 17, 5, tzinfo=timezone.utc), extra_file=extra)
+            self.assertEqual(custom["total_drills"], custom["seed_drills_count"] + 1)
+            self.assertIn("hal-99", {d["id"] for d in custom["drills"]})
 
     def test_no_fixed_position_guessing_bias(self) -> None:
         p = mod.build_payload(datetime(2026, 12, 23, tzinfo=timezone.utc))
