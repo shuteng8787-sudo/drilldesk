@@ -124,6 +124,119 @@
           }
         }
       ]
+    },
+    {
+      "week": "2027-W01",
+      "published_date": "2027-01-04",
+      "worth_5_min": [
+        {
+          "title": {
+            "en": "Split 'drafting' from 'fact-checking' into two separate prompts",
+            "zh": "把“起草文案”和“事实核查”拆成两次独立对话"
+          },
+          "why": {
+            "en": "Asking the same thread 'are you sure?' triggers polite rationalization instead of catching invented numbers.",
+            "zh": "在同一个窗口追问“你确定吗”，模型只会顺着圆场；换新窗口只给原文与草稿做红军挑刺才有效。"
+          }
+        },
+        {
+          "title": {
+            "en": "Strip quasi-identifiers before clustering survey comments",
+            "zh": "对调研留言做聚类前，先删去部门与入职日期列"
+          },
+          "why": {
+            "en": "Even without names, `team + city + hire_date` re-identifies colleagues in small offices.",
+            "zh": "哪怕删了姓名，中小团队里“部门 + 城市 + 入职日期”也能一秒拼图定位到个人。"
+          }
+        },
+        {
+          "title": {
+            "en": "Keep deterministic math in spreadsheets, explanations in AI",
+            "zh": "加减乘除与对账留在表格脚本里，AI 只负责解释异常"
+          },
+          "why": {
+            "en": "Integer-cent formulas never drift; let AI draft variance commentary after the sheet reconciles.",
+            "zh": "表格公式与脚本算分毫厘不差，先算清勾稽再让 AI 写异常说明，才不会出现账面拼凑。"
+          }
+        }
+      ],
+      "hype_to_ignore": [
+        {
+          "en": "'Autonomous AI CFO runs your bookkeeping overnight' ads",
+          "zh": "宣称“全自动 AI 财务总监夜里帮你做全套账”的广告"
+        },
+        {
+          "en": "Paid 'anti-detection' prompt packs for generic essays",
+          "zh": "高价兜售“去 AI 味反检测神级提示词包”的营销帖"
+        },
+        {
+          "en": "'Learn 50 AI tools this weekend or fall behind' panic carousels",
+          "zh": "“周末不学完 50 个 AI 工具就被淘汰”的焦虑轮播图"
+        },
+        {
+          "en": "Browser extensions reselling free system prompts for $15/mo",
+          "zh": "把几句免费系统提示词包装成每月 15 美元的浏览器插件"
+        },
+        {
+          "en": "Benchmark charts with cropped axes and zero dataset links",
+          "zh": "截掉纵坐标又不给评测集链接的“遥遥领先”跑分图"
+        },
+        {
+          "en": "'1-click viral LinkedIn thought-leader bots'",
+          "zh": "“一键自动发领英行业领袖爆款帖”的灌水机器人"
+        },
+        {
+          "en": "Paid PDF chat wrappers without zero-retention guarantees",
+          "zh": "连数据不留存承诺都没有的付费 PDF 问答小站"
+        },
+        {
+          "en": "'Secret CEO prompts' recycled from official documentation",
+          "zh": "直接搬运官方免费文档改名“CEO 秘传提示词”的卖课帖"
+        },
+        {
+          "en": "AI meeting bots that auto-email attendees unreviewed action items",
+          "zh": "未经人工复核就直接群发参会人的 AI 自动纪要机器人"
+        },
+        {
+          "en": "Lifetime-deal AI wrappers with no exportable data format",
+          "zh": "不支持导出纯文本或 JSON 的“终身买断”套壳笔记应用"
+        }
+      ],
+      "wrapper_savings": [
+        {
+          "category": {
+            "en": "Survey Theme Tagging SaaS",
+            "zh": "调研留言自动打标月付工具"
+          },
+          "typical_paid_usd_mo": 24,
+          "free_native_alt": {
+            "en": "Strip quasi-identifiers locally + 5-tag taxonomy prompt in base tier",
+            "zh": "本地剔除准标识符 + 用基础对话端按 5 个固定标签聚类"
+          }
+        },
+        {
+          "category": {
+            "en": "LinkedIn Post Formatter Wrapper",
+            "zh": "职场长帖排版套壳月付插件"
+          },
+          "typical_paid_usd_mo": 14,
+          "free_native_alt": {
+            "en": "Plain-text 3-part outline template (Claim / Evidence / Next Step)",
+            "zh": "纯文本三段式模板（观点 / 实证 / 下一步）直接套用"
+          }
+        },
+        {
+          "category": {
+            "en": "Invoice Line-Item Summarizer",
+            "zh": "账单明细提取月付小应用"
+          },
+          "typical_paid_usd_mo": 22,
+          "free_native_alt": {
+            "en": "CSV export + deterministic spreadsheet SUMIFS + anomaly prompt",
+            "zh": "直接导出 CSV + 表格 SUMIFS 核对后再做异常摘要"
+          }
+        }
+      ]
     }
   ]
 }

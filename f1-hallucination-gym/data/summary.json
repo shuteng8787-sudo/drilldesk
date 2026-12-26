@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-25T17:07:21Z",
-  "daily_date_shanghai": "2026-12-26",
-  "drills_count": 22,
-  "incremental_drills_count": 5,
+  "generated_at": "2026-12-26T17:07:44Z",
+  "daily_date_shanghai": "2026-12-27",
+  "drills_count": 25,
+  "incremental_drills_count": 8,
   "daily_challenge_id": "hal-01",
   "categories": {
-    "spot_hallucination": 8,
-    "redact_pii": 8,
-    "fix_prompt": 6
+    "spot_hallucination": 9,
+    "redact_pii": 9,
+    "fix_prompt": 7
   }
 }

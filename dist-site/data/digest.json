@@ -1,11 +1,11 @@
 {
   "schema_version": "f4-digest-v2",
-  "generated_at": "2026-12-25T17:07:24Z",
+  "generated_at": "2026-12-26T17:07:45Z",
   "current_iso_week": "2026-W52",
   "latest_issue_week": "2026-W52",
   "issue_status": "current_week_published",
   "archive_weeks": 1,
-  "scheduled_upcoming_weeks": 1,
+  "scheduled_upcoming_weeks": 2,
   "archive_cap_weeks": 52,
   "total_items": 17,
   "illustrative_wrapper_cost_sum_usd_mo": 79,

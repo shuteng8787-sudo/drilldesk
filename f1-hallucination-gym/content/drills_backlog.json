@@ -162,6 +162,102 @@
         "en": "Deleting a chat or Base64-encoding a live key does not revoke exposure. Always strip credentials and PII locally into minimal synthetic fixtures before asking any external model.",
         "zh": "删除聊天记录或做 Base64 编码都无法消除线上密钥暴露风险。必须先在本地剥离真实凭据与隐私，只向模型提供最小合成样例。"
       }
+    },
+    {
+      "id": "prm-07",
+      "category": "fix_prompt",
+      "difficulty": "medium",
+      "title": {
+        "en": "Extracting Dates & Clauses From a Vendor Renewal",
+        "zh": "从供应商续约合同里提取关键日期与续费条款"
+      },
+      "scenario": {
+        "en": "You paste a redacted SaaS renewal addendum (no auto-renewal notice window stated on page 2) and want a clean summary for Legal. Which prompt prevents AI from guessing a 30-day notice window?",
+        "zh": "你把脱敏后的 SaaS 续约附件贴给 AI（第 2 页并未写明自动续约通知期），想整理给法务审阅。哪条提示词能防止 AI 自己猜一个“提前 30 天通知”？"
+      },
+      "options": {
+        "en": [
+          "'Summarize the renewal terms and highlight any standard 30-day cancellation rules.'",
+          "'Extract only renewal term, notice deadline, and price cap as a table. Quote exact source sentences verbatim; if a field is absent, output [NOT STATED IN TEXT] and list missing items.'",
+          "'Fill in typical B2B SaaS notice windows where the PDF looks incomplete.'",
+          "'Write a confident 3-bullet executive memo on our renewal obligations.'"
+        ],
+        "zh": [
+          "“总结续约条款，并标出常见的 30 天取消规则。”",
+          "“仅提取续约周期、通知截止期和涨价上限，每项必须附原文直引；文中未写明的字段一律输出 [原文未提及] 并单列缺失项。”",
+          "“如果 PDF 里有没写全的条款，按 B2B 行业惯例帮我补齐。”",
+          "“用笃定的语气写 3 条高管备忘录，说明我们的续约义务。”"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Asking about 'standard 30-day rules' or allowing 'typical B2B' fallback primes the model to hallucinate default boilerplate. Requiring verbatim quotes plus `[NOT STATED IN TEXT]` preserves legal accuracy.",
+        "zh": "提示词里只要出现“常见规则”或允许“按行业惯例补齐”，模型就会脑补套话。强制要求原文直引 + `[原文未提及]` 才能守住合同审阅底线。"
+      }
+    },
+    {
+      "id": "hal-09",
+      "category": "spot_hallucination",
+      "difficulty": "medium",
+      "title": {
+        "en": "Confident Benchmark Numbers Without Source Dates",
+        "zh": "无来源日期却精确到小数点的竞品对比数"
+      },
+      "scenario": {
+        "en": "In a strategy memo, AI builds a competitor comparison table showing 'Vendor B latency: 142ms, uptime: 99.98%, price: $49/seat' without any attached source document. What is the safest interpretation?",
+        "zh": "战略备忘录里，AI 在没有任何附件的前提下画了一张竞品对比表：“B 厂商延迟 142ms、可用性 99.98%、定价 $49/席位”。最稳妥的判断是？"
+      },
+      "options": {
+        "en": [
+          "Treat 142ms as measured because the number is oddly specific.",
+          "Treat all three figures as unverified synthetic placeholders until checked against Vendor B's live status/pricing URLs and dated test logs.",
+          "Round 142ms to 140ms so it reads cleaner.",
+          "Publish it with a small footnote saying 'AI estimated'."
+        ],
+        "zh": [
+          "142ms 这么具体，大概率是模型记住的实测值。",
+          "在核对 B 厂商官网实时价格页、状态页与带日期的实测日志前，将这三项全部视为未经核验的合成占位数字。",
+          "把 142ms 四舍五入成 140ms 再发。",
+          "加一行小字“由 AI 估算”就可以直接对外发布。"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "LLMs generate crisp, plausible numbers (142ms, 99.98%) to satisfy table formatting even when no empirical telemetry exists. Unsourced metrics must never enter strategy or sales collateral.",
+        "zh": "大模型为填满对比表格，极易生成看似精确的“142ms、99.98%”。没有带日期的官网链接或实测日志佐证的指标，绝不能进入汇报或对外物料。"
+      }
+    },
+    {
+      "id": "pii-09",
+      "category": "redact_pii",
+      "difficulty": "medium",
+      "title": {
+        "en": "Employee Survey Verbatims With Hidden Identifiers",
+        "zh": "看似匿名实则可反向定位的员工调研文本"
+      },
+      "scenario": {
+        "en": "HR exports an 'anonymous' engagement survey CSV that drops employee names, but keeps `department`, `hire_date`, `office_city`, and free-text manager feedback. Can you paste it straight into a public web AI for clustering?",
+        "zh": "人事导出一份“匿名”满意度调研 CSV，虽然删了姓名列，但仍保留 `部门`、`入职日期`、`办公城市` 和主观评价全文。可以直接粘贴进公开网页版 AI 做聚类吗？"
+      },
+      "options": {
+        "en": [
+          "Yes, removing the name column makes it completely anonymous.",
+          "No — `department + hire_date + city` easily re-identifies individuals in small teams; strip quasi-identifiers and redact names mentioned inside free-text comments first.",
+          "Yes, if you sort the rows alphabetically first.",
+          "Only replace the office city with zip code."
+        ],
+        "zh": [
+          "可以，删掉姓名列就已经完全匿名了。",
+          "不行——在中小团队里，`部门 + 入职日期 + 城市` 极易反向精准定位到本人，且主观评价正文中常带出人名；必须先剥离准标识符并对正文做脱敏替换。",
+          "把行按字母顺序打乱就能直接贴。",
+          "把城市名换成邮政编码就行了。"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Quasi-identifiers (department + hire date + city) plus free-text mentions create jigsaw re-identification risk. Drop metadata columns and scrub names from comments before clustering.",
+        "zh": "组合准标识符（部门+入职日+城市）加上自由文本里提及的人名或项目代号，构成典型的“拼图重识别”风险。聚类前务必删去定位列并清洗正文。"
+      }
     }
   ]
 }
