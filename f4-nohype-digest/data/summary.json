@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-26T17:07:45Z",
-  "current_iso_week": "2026-W52",
-  "latest_issue_week": "2026-W52",
+  "generated_at": "2026-12-27T17:08:51Z",
+  "current_iso_week": "2026-W53",
+  "latest_issue_week": "2026-W53",
   "issue_status": "current_week_published",
-  "archive_weeks": 1,
-  "scheduled_upcoming_weeks": 2,
-  "items_count": 17,
-  "illustrative_wrapper_cost_sum_usd_mo": 79
+  "archive_weeks": 2,
+  "scheduled_upcoming_weeks": 1,
+  "items_count": 34,
+  "illustrative_wrapper_cost_sum_usd_mo": 69
 }

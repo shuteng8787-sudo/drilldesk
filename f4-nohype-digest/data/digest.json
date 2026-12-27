@@ -1,17 +1,141 @@
 {
   "schema_version": "f4-digest-v2",
-  "generated_at": "2026-12-26T17:07:45Z",
-  "current_iso_week": "2026-W52",
-  "latest_issue_week": "2026-W52",
+  "generated_at": "2026-12-27T17:08:51Z",
+  "current_iso_week": "2026-W53",
+  "latest_issue_week": "2026-W53",
   "issue_status": "current_week_published",
-  "archive_weeks": 1,
-  "scheduled_upcoming_weeks": 2,
+  "archive_weeks": 2,
+  "scheduled_upcoming_weeks": 1,
   "archive_cap_weeks": 52,
-  "total_items": 17,
-  "illustrative_wrapper_cost_sum_usd_mo": 79,
-  "latest_monthly_savings_usd": 79,
+  "total_items": 34,
+  "illustrative_wrapper_cost_sum_usd_mo": 69,
+  "latest_monthly_savings_usd": 69,
   "savings_label": "Illustrative sum of typical paid wrapper subscriptions (not realized customer savings).",
   "issues": [
+    {
+      "week": "2026-W53",
+      "published_date": "2026-12-28",
+      "worth_5_min": [
+        {
+          "title": {
+            "en": "Run a 3-row boundary check before trusting AI formulas",
+            "zh": "套用 AI 写的表格公式前，先用 3 行边界数据手工验算"
+          },
+          "why": {
+            "en": "Testing 999, 1000, and 1001 catches off-by-one bugs (`>=` vs `>`) that silently break monthly reports.",
+            "zh": "用 999 / 1000 / 1001 三行测试，一秒抓出 `>=` 和 `>` 这类隐蔽边界错误，避免整张月报失真。"
+          }
+        },
+        {
+          "title": {
+            "en": "Keep one plain-text redaction macro for customer tickets",
+            "zh": "在剪贴板常备一条客服工单脱敏替换清单"
+          },
+          "why": {
+            "en": "Swapping names, emails, and order IDs for placeholders takes 10 seconds and keeps drafts just as helpful.",
+            "zh": "把姓名、邮箱、订单号换成占位符只需 10 秒，回复质量一点不减，隐私风险直接清零。"
+          }
+        },
+        {
+          "title": {
+            "en": "Demand exact row totals when auditing spreadsheets with AI",
+            "zh": "让 AI 查表时强制复核“各行之和是否等于合计行”"
+          },
+          "why": {
+            "en": "Adding one reconciliation check exposes hallucinated estimates and missing baseline rows instantly.",
+            "zh": "多加一句勾稽校验指令，能立刻暴露大模型偷偷补数和漏算行的问题。"
+          }
+        }
+      ],
+      "hype_to_ignore": [
+        {
+          "en": "'2027 AI Agent wealth blueprints' countdown webinars",
+          "zh": "带倒计时的“2027 智能体暴富蓝图”卖课直播"
+        },
+        {
+          "en": "One-sentence 'million-dollar copywriter' viral prompts",
+          "zh": "声称“一句话变身百万文案”的爆款神提示词"
+        },
+        {
+          "en": "Year-end panic threads claiming every spreadsheet job disappears in Q1",
+          "zh": "年底贩卖焦虑的“Q1 全部表格岗位消失”长帖"
+        },
+        {
+          "en": "Paid AI browser extensions that only wrap free translate/summarize calls",
+          "zh": "只封装免费翻译/总结接口却收月费的浏览器插件"
+        },
+        {
+          "en": "Fake side-by-side demos with cherry-picked unverified prompts",
+          "zh": "挑最好看截图拼凑、不给原始输入的对比演示"
+        },
+        {
+          "en": "'Secret HR screening hacks' ignoring privacy and bias laws",
+          "zh": "无视隐私与反歧视法规的所谓“AI 筛简历秘籍”"
+        },
+        {
+          "en": "Annual-only AI slide generators with steep cancellation traps",
+          "zh": "只卖年付、退订套路极深的 AI 自动做 PPT 工具"
+        },
+        {
+          "en": "Newsletter bundles reselling free official release notes",
+          "zh": "把免费官方更新日志改写后高价兜售的付费周刊"
+        },
+        {
+          "en": "'No need to verify — newest model never hallucinates' claims",
+          "zh": "“最新模型已经零幻觉，不用再人工核对了”吹嘘"
+        },
+        {
+          "en": "Copy-paste vendor comparisons with zero source URLs or dates",
+          "zh": "既无来源链接也无核验日期的 AI 竞品打勾表"
+        }
+      ],
+      "wrapper_savings": [
+        {
+          "category": {
+            "en": "AI Formula Generator Add-On",
+            "zh": "AI 表格公式生成付费插件"
+          },
+          "typical_paid_usd_mo": 12,
+          "free_native_alt": {
+            "en": "Free chat tier + 3-row boundary test fixture (`999 / 1000 / 1001`)",
+            "zh": "免费对话端生成公式 + 3 行边界数据手工验算（999/1000/1001）"
+          }
+        },
+        {
+          "category": {
+            "en": "Slide Outline Wrapper",
+            "zh": "PPT 大纲套壳月付工具"
+          },
+          "typical_paid_usd_mo": 18,
+          "free_native_alt": {
+            "en": "Existing doc editor + structured 5-bullet CFO critique prompt",
+            "zh": "现有文档工具 + 5 条审慎视角红军大纲模板"
+          }
+        },
+        {
+          "category": {
+            "en": "Single-Purpose Tone Fixer",
+            "zh": "单一语气润色订阅应用"
+          },
+          "typical_paid_usd_mo": 10,
+          "free_native_alt": {
+            "en": "Saved snippet with target audience, word limit, and banned clichés",
+            "zh": "自存一条含受众、字数上限与禁用套话的常驻模板"
+          }
+        },
+        {
+          "category": {
+            "en": "Basic Contract Highlighter SaaS",
+            "zh": "基础合同条款高亮小工具"
+          },
+          "typical_paid_usd_mo": 29,
+          "free_native_alt": {
+            "en": "Redacted copy + verbatim-quote & `[NOT FOUND]` extraction prompt",
+            "zh": "本地脱敏副本 + 原文直引与 `[未找到]` 兜底提取提示词"
+          }
+        }
+      ]
+    },
     {
       "week": "2026-W52",
       "published_date": "2026-12-23",
