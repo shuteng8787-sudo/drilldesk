@@ -1,8 +1,28 @@
-# DrillDesk (06 · #18–#21 · Layer-1 Sandbox)
+# DrillDesk
+
+[![Live Portal](https://img.shields.io/badge/Live_Portal-GitHub_Pages-0f766e)](https://shuteng8787-sudo.github.io/drilldesk/)
+[![Release](https://img.shields.io/github/v/release/shuteng8787-sudo/drilldesk)](https://github.com/shuteng8787-sudo/drilldesk/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Interactive, zero-video, zero-hype **AI workplace skill drills, living role playbooks, fluency scorecard, and anti-hype weekly filter** — EN-first with built-in 1-click **EN / 中文** bilingual switching.
 
+**Live Portal**: <https://shuteng8787-sudo.github.io/drilldesk/>
+
 > **Sandbox Notice**: DrillDesk is an independent experimental project in the Layer-1 sandbox. All interactive drills, templates, and assessments run 100% client-side in your browser with zero backend LLM calls and zero personal data collection.
+
+## What It Answers
+
+- **Can non-engineering staff spot AI hallucinations, redact PII before pasting, and fix broken prompts in 3 minutes?** → Browser-local bilingual drills with instant deterministic grading (`/gym/`).
+- **Which daily workflows for HR, Finance, Ops, Marketing, and PM actually save time without leaking sensitive data?** → Role-specific playbooks with explicit never-paste redlines (`/playbooks/`).
+- **Which paid AI wrapper subscriptions can be replaced cleanly with free native workflows?** → Calm weekly anti-hype filter and savings matrix (`/digest/`).
+
+## 30-Second Local Build (Zero LLM Tokens)
+
+```bash
+git clone --depth 1 https://github.com/shuteng8787-sudo/drilldesk.git
+cd drilldesk
+python f1-hallucination-gym/collector.py && python ops/build_site.py
+```
 
 ## Four Tracks
 
