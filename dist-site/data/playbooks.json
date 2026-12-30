@@ -1,6 +1,6 @@
 {
   "schema_version": "f2-playbooks-v2",
-  "generated_at": "2026-12-29T17:14:52Z",
+  "generated_at": "2026-12-30T17:12:58Z",
   "total_playbooks": 6,
   "telemetry_sync": {
     "mode": "live_local_read",
@@ -8,11 +8,11 @@
     "latest_timestamps": [
       {
         "source": "04-SentinelLedger/d2-exploit-pulse",
-        "updated_at": "2026-12-29T17:10:53Z"
+        "updated_at": "2026-12-30T17:08:00Z"
       },
       {
         "source": "05-ProbeGrid/e3-agentspec-check",
-        "updated_at": "2026-12-29T17:14:42Z"
+        "updated_at": "2026-12-30T17:12:33Z"
       }
     ],
     "note": "External telemetry sync tracks reference freshness only — separate from per-playbook template checks."
