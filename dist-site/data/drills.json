@@ -1,16 +1,16 @@
 {
   "schema_version": "f1-drills-v2",
-  "generated_at": "2026-12-30T17:12:55Z",
-  "daily_date_shanghai": "2026-12-31",
-  "daily_date_utc": "2026-12-30",
-  "daily_challenge_id": "pii-03",
+  "generated_at": "2026-12-31T17:10:42Z",
+  "daily_date_shanghai": "2027-01-01",
+  "daily_date_utc": "2026-12-31",
+  "daily_challenge_id": "pii-05",
   "seed_drills_count": 17,
-  "incremental_drills_count": 8,
-  "total_drills": 25,
+  "incremental_drills_count": 14,
+  "total_drills": 31,
   "categories": {
-    "spot_hallucination": 9,
-    "redact_pii": 9,
-    "fix_prompt": 7
+    "spot_hallucination": 11,
+    "redact_pii": 11,
+    "fix_prompt": 9
   },
   "drills": [
     {
@@ -986,6 +986,240 @@
         "d",
         "a",
         "b",
+        "c"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "hal-10",
+      "category": "spot_hallucination",
+      "difficulty": "medium",
+      "title": {
+        "en": "Invented Command-Line Flag in Ops Script",
+        "zh": "运维脚本里被 AI 编造的命令行参数"
+      },
+      "scenario": {
+        "en": "You ask AI for a one-line backup command. It gives `tar --verify-sha256 -czf backup.tar.gz ./data`. You plan to drop it straight into tonight's cron job without running `--help`. What is the trap?",
+        "zh": "你让 AI 写一条打包备份命令，它给出了 `tar --verify-sha256 -czf backup.tar.gz ./data`。你不打算先跑 `--help` 核实，准备直接塞进今晚定时任务。隐患是什么？"
+      },
+      "options": {
+        "en": [
+          "It is safe as long as you add `sudo`.",
+          "Only Windows rejects `.tar.gz` files.",
+          "LLMs frequently invent plausible-sounding CLI flags (`--verify-sha256` does not exist in standard GNU/BSD tar), causing silent cron failures.",
+          "tar cannot compress directories."
+        ],
+        "zh": [
+          "只要前面加上 `sudo` 就能跑通。",
+          "只有 Windows 不支持 `.tar.gz` 格式。",
+          "大模型极易编造看似合理的命令行参数（标准 tar 根本没有 `--verify-sha256`），直接上线会导致定时任务静默报错停摆。",
+          "tar 命令不能压缩目录。"
+        ]
+      },
+      "answer_index": 2,
+      "explanation": {
+        "en": "AI models blend flags across different CLI tools. Always verify flags against `tool --help` or official docs and run a dry-run on dummy files before scheduling.",
+        "zh": "大模型常把不同工具的参数混搭拼凑。凡是 AI 生成的命令，进定时任务前必须本地查 `--help` 并在测试目录实跑验证。"
+      },
+      "option_ids": [
+        "c",
+        "d",
+        "b",
+        "a"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "pii-10",
+      "category": "redact_pii",
+      "difficulty": "hard",
+      "title": {
+        "en": "Spreadsheet Screenshot Containing Hidden Tab Data",
+        "zh": "随手截屏的表格窗口暴露了相邻列工资与身份证"
+      },
+      "scenario": {
+        "en": "To fix a broken VLOOKUP formula, a colleague screenshots their Excel window showing columns A–G (including employee salaries and national ID numbers in columns E–F) and uploads the PNG to a public AI chat. What went wrong?",
+        "zh": "同事为修一个 VLOOKUP 报错，随手截取整个 Excel 窗口（E–F 列正好露着员工薪资和身份证号）并把截图发给公开网页版 AI。问题出在哪里？"
+      },
+      "options": {
+        "en": [
+          "Converting the PNG to JPG prevents text extraction.",
+          "Vision models extract every visible cell in screenshots; reproduce the formula bug on a 4-row dummy sheet (`Alice`, `$100`) instead of screenshotting live payroll.",
+          "Blurring only the sheet title makes it safe.",
+          "Screenshots are images, so AI cannot read personal numbers."
+        ],
+        "zh": [
+          "把 PNG 转成 JPG 格式就能防识别。",
+          "多模态视觉模型能精确识别截图里的所有单元格；正确做法是用 4 行假数据（`张三`、`100`）另建测试表复现公式报错，严禁截真实薪酬表。",
+          "只要把工作表底部的标签名涂掉就安全了。",
+          "截图是图片格式，AI 读不出里面的数字。"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Multimodal LLMs run high-accuracy OCR on uploaded images. Never screenshot live HR, payroll, or customer tabs—build a minimal synthetic 4-row example instead.",
+        "zh": "多模态模型对高清截图的文字识别率极高。排查表格或代码报错时，务必另建几行合成假数据再截图或复制，绝不直接截真实业务表。"
+      },
+      "option_ids": [
+        "d",
+        "b",
+        "c",
+        "a"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "prm-08",
+      "category": "fix_prompt",
+      "difficulty": "medium",
+      "title": {
+        "en": "Preventing Silent Scope Creep in Code Edits",
+        "zh": "用提示词锁死 AI 改代码时的“顺手乱改”"
+      },
+      "scenario": {
+        "en": "You only want AI to fix a date timezone bug in `parse_row()`, yet it rewrites 150 lines of unrelated formatting and drops legacy error handling. Which prompt prevents unrequested refactors?",
+        "zh": "你只想让 AI 修 `parse_row()` 里的时区 Bug，它却顺手重构了 150 行无关代码还删掉了旧的容错逻辑。哪条提示词能管住它？"
+      },
+      "options": {
+        "en": [
+          "'Make this file cleaner and fix the date bug.'",
+          "'Refactor the whole module using modern best practices.'",
+          "'Modify ONLY `parse_row()` to fix the UTC-to-local offset bug. Preserve all unrelated functions, signatures, and error guards untouched. Output a minimal diff + 2 boundary test cases.'",
+          "'Rewrite the script from scratch so there are no bugs.'"
+        ],
+        "zh": [
+          "“把这份代码顺便整理干净，顺便修下日期 Bug。”",
+          "“按现代最佳实践全面重构整个模块。”",
+          "“仅修改 `parse_row()` 修复时区偏移 Bug，其余函数签名、格式与容错保护一律保持原样不动。只输出最小修改补丁与 2 个边界测试用例。”",
+          "“干脆从头重写一遍脚本，避免留隐患。”"
+        ]
+      },
+      "answer_index": 2,
+      "explanation": {
+        "en": "Open-ended words like 'clean up' or 'best practices' invite sweeping rewrites. Constraining scope to one function, preserving existing guards, and requiring boundary tests keeps diffs safe.",
+        "zh": "“顺便整理”“最佳实践”这类词会诱发大范围重写。明确限定改动函数范围、要求保留既有兜底逻辑并附边界测试，才能守住改动半径。"
+      },
+      "option_ids": [
+        "a",
+        "c",
+        "b",
+        "d"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "hal-11",
+      "category": "spot_hallucination",
+      "difficulty": "hard",
+      "title": {
+        "en": "Non-Existent Case Law or Regulatory Exemption",
+        "zh": "AI 自己“发明”的合规豁免条款"
+      },
+      "scenario": {
+        "en": "Asking whether an EU-bound product needs accessibility labels, AI writes: 'Micro-vendors under 10k units qualify for Exemption §4.2(c) under EU Directive 2024/812.' What should Compliance do?",
+        "zh": "询问销往欧盟的产品是否需要无障碍标识时，AI 回复：“年销量低于 1 万件的微商可适用欧盟指令 2024/812 第 4.2(c) 条豁免。”合规团队该怎么做？"
+      },
+      "options": {
+        "en": [
+          "Only double-check if volume exceeds 10k units.",
+          "Treat the exemption and directive number as unverified until located verbatim in EUR-Lex or signed off by qualified counsel.",
+          "Ask the AI to translate §4.2(c) into German to verify it.",
+          "Ship immediately because the directive number looks official."
+        ],
+        "zh": [
+          "等销量超过 1 万件再核实。",
+          "在 EUR-Lex 官方数据库查到原文或取得专业法务书面确认前，将该指令编号与豁免条款一律视为未经核验，严禁据此放行。",
+          "让同一个 AI 把第 4.2(c) 条翻译成德语来验证真伪。",
+          "立刻发货，指令编号看起来非常正式。"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Models frequently fabricate directive numbers (`2024/812`) and reassuring exemptions. Never rely on ungrounded legal/regulatory exemptions without primary-source lookup in official gazettes.",
+        "zh": "大模型极易编造逼真的法规编号与“刚好帮你省事”的豁免条款。任何合规放行依据必须回归官方公报原文或持牌法务核签。"
+      },
+      "option_ids": [
+        "d",
+        "b",
+        "c",
+        "a"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "pii-11",
+      "category": "redact_pii",
+      "difficulty": "easy",
+      "title": {
+        "en": "Sharing Internal `.env` Files While Troubleshooting",
+        "zh": "排查报错时把整份 `.env` 配置文件贴给 AI"
+      },
+      "scenario": {
+        "en": "Your local script fails to connect to an API. You copy the whole `.env` file (`API_KEY=live_99a...`, `DB_PASS=...`, `WEBHOOK_SECRET=...`) to ask AI why the URL isn't loading. What is the right habit?",
+        "zh": "本地脚本连不上接口，你打算把整份 `.env`（含 `API_KEY=live_99a...`、数据库密码和签名密钥）整块复制给 AI 排查 URL 问题。正确习惯是？"
+      },
+      "options": {
+        "en": [
+          "Send `.env` as an attachment instead of inline text.",
+          "Paste `.env` once and tell AI not to repeat the keys.",
+          "Replace only the first 4 characters of `API_KEY`.",
+          "Never paste real secrets; share only the variable names and format structure (`API_KEY=<redacted>`, `BASE_URL=https://...`) with keys stripped."
+        ],
+        "zh": [
+          "把 `.env` 当附件上传，不要直接贴文本。",
+          "贴一次并在末尾叮嘱 AI 不要复述密钥。",
+          "只把 `API_KEY` 的前 4 位改成星号。",
+          "绝不粘贴真实密钥；只保留变量名与 URL 格式结构（`API_KEY=<已脱敏>`），所有凭证值本地清空后再提问。"
+        ]
+      },
+      "answer_index": 3,
+      "explanation": {
+        "en": "Attachments and chat text carry identical exposure risk. Always share schema/key names only (`VAR=<redacted>`), and rotate any key ever pasted by mistake immediately.",
+        "zh": "附件与聊天框暴露风险完全相同。排查配置问题只需提供键名与脱敏样例；一旦误贴真实密钥，必须立即轮换作废。"
+      },
+      "option_ids": [
+        "d",
+        "a",
+        "c",
+        "b"
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "prm-09",
+      "category": "fix_prompt",
+      "difficulty": "hard",
+      "title": {
+        "en": "Separating Verified Facts From Inferences in Briefs",
+        "zh": "用提示词强制 AI 把“原文事实”和“主观推测”拆开写"
+      },
+      "scenario": {
+        "en": "You paste 3 customer interview transcripts and ask for a product brief. AI blends direct quotes with its own market guesses into one smooth narrative. Which prompt keeps evidence auditable?",
+        "zh": "你贴入 3 份客户访谈记录让 AI 写需求简报，它把客户原话和自己的市场猜测揉成一段流畅综述。哪条提示词能保证结论可溯源？"
+      },
+      "options": {
+        "en": [
+          "'Merge all 3 interviews into one unified persona story.'",
+          "'Output two strict sections: (1) Observed Facts — bullet each claim with `[Transcript #N: verbatim quote]`; (2) Open Hypotheses — mark every inference `[UNVERIFIED HYPOTHESIS]` and list missing evidence.'",
+          "'Write an executive product brief with strong recommendations.'",
+          "'Make the customer pain points sound as urgent as possible.'"
+        ],
+        "zh": [
+          "“把 3 份访谈融合成一个完整的人物故事。”",
+          "“严格分两栏输出：（1）已核实原文事实——每条必须标注 `[访谈#N：原文直引]`；（2）待验证假设——所有外推判断标为 `[未核实推测]` 并列出缺口证据。”",
+          "“写一份有说服力的高管产品简报，给出明确建议。”",
+          "“把客户痛点写得尽量紧迫一些。”"
+        ]
+      },
+      "answer_index": 1,
+      "explanation": {
+        "en": "Forcing structural separation between quoted observations and `[UNVERIFIED HYPOTHESIS]` stops narrative smoothing from disguising guesses as customer-validated facts.",
+        "zh": "在结构上强行隔离“带原话索引的事实”与 `[未核实推测]`，能防止流畅文风把模型臆测伪装成客户真实反馈。"
+      },
+      "option_ids": [
+        "d",
+        "b",
+        "a",
         "c"
       ],
       "correct_option_id": "b"
