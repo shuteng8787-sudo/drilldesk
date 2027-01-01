@@ -80,7 +80,7 @@ def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8", errors="replace"))
 
 
-def _shell(title: str, desc: str, rel_root: str, body_html: str, extra_js: str = "") -> str:
+def _shell(title: str, desc: str, rel_root: str, body_html: str, extra_js: str = "", extra_head: str = "") -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -91,7 +91,7 @@ def _shell(title: str, desc: str, rel_root: str, body_html: str, extra_js: str =
 <meta property="og:title" content="{title}" />
 <meta property="og:description" content="{desc}" />
 <meta property="og:type" content="website" />
-<style>{SHARED_CSS}</style>
+{extra_head}<style>{SHARED_CSS}</style>
 <script>{SHARED_LANG_JS}</script>
 </head>
 <body>
@@ -178,8 +178,43 @@ def build_all() -> dict[str, Any]:
   </p>
 </div>
 """
+    home_json_ld = json.dumps(
+        [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "DrillDesk",
+                "url": f"{BASE_URL}/",
+                "applicationCategory": "EducationalApplication",
+                "operatingSystem": "Web Browser",
+                "license": "https://opensource.org/licenses/MIT",
+                "description": "Bilingual EN/ZH browser-local AI workplace drills, role playbooks, fluency scorecard, and anti-hype weekly digest. Educational use only.",
+            },
+            {
+                "@context": "https://schema.org",
+                "@type": "Dataset",
+                "name": "DrillDesk Bilingual AI Skill Drills & Role Playbooks",
+                "description": "100% browser-local EN/ZH hallucination drills, privacy redlines, living role playbooks, and no-hype digest JSON feeds.",
+                "url": f"{BASE_URL}/",
+                "license": "https://opensource.org/licenses/MIT",
+                "dateModified": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "creator": {"@type": "Organization", "name": "DrillDesk"},
+                "distribution": [
+                    {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{BASE_URL}/data/drills.json"},
+                    {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{BASE_URL}/data/playbooks.json"},
+                ],
+            },
+        ],
+        ensure_ascii=False,
+    )
     (DIST_DIR / "index.html").write_text(
-        _shell("DrillDesk — Practical AI Workplace Drills & No-Hype Playbooks", "Bilingual EN/ZH interactive AI hallucination drills, privacy redlines, living role playbooks, fluency scorecard, and anti-hype weekly digest.", "", home_body),
+        _shell(
+            "DrillDesk — Practical AI Workplace Drills & No-Hype Playbooks",
+            "Bilingual EN/ZH interactive AI hallucination drills, privacy redlines, living role playbooks, fluency scorecard, and anti-hype weekly digest.",
+            "",
+            home_body,
+            extra_head=f'<script type="application/ld+json">{home_json_ld}</script>\n',
+        ),
         encoding="utf-8",
     )
 
